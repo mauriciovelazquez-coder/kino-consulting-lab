@@ -1,0 +1,140 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useDossier } from '../db/DossierContext';
+import { Lab01WizardHeader } from '../components/lab01/Lab01WizardHeader';
+import { Stage01Organization } from '../components/lab01/Stage01Organization';
+import { Stage02Positioning } from '../components/lab01/Stage02Positioning';
+import { Stage03Trends } from '../components/lab01/Stage03Trends';
+import { Stage04Problems } from '../components/lab01/Stage04Problems';
+import { Stage05Prioritization } from '../components/lab01/Stage05Prioritization';
+import { Stage06Challenge } from '../components/lab01/Stage06Challenge';
+import { Lab01SummaryEvidence } from '../components/lab01/Lab01SummaryEvidence';
+import { GlossaryDrawer } from '../components/common/GlossaryDrawer';
+
+export const Lab01Page: React.FC = () => {
+  const { dossier, updateLab01, flushSave, saveStatusMessage } = useDossier();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const lab01 = dossier.labs.lab01;
+  const [timerRunning, setTimerRunning] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  // Sincroniza ?stage=1..7 si viene por enlace directo
+  useEffect(() => {
+    const stageParam = Number(searchParams.get('stage'));
+    if (stageParam >= 1 && stageParam <= 7 && stageParam !== lab01.currentStage) {
+      updateLab01((prev) => ({
+        ...prev,
+        currentStage: stageParam as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+      }));
+    }
+  }, [searchParams, lab01.currentStage, updateLab01]);
+
+  // Cronómetro opcional que no bloquea al superar los 35 minutos
+  useEffect(() => {
+    if (!timerRunning || lab01.currentStage === 7) return;
+    const interval = window.setInterval(() => {
+      updateLab01((prev) => ({
+        ...prev,
+        timerSecondsElapsed: prev.timerSecondsElapsed + 1,
+      }));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [timerRunning, lab01.currentStage, updateLab01]);
+
+  const goToStage = (stage: 1 | 2 | 3 | 4 | 5 | 6 | 7, focusFieldId?: string) => {
+    updateLab01((prev) => ({
+      ...prev,
+      currentStage: stage,
+    }));
+    setSearchParams({ stage: String(stage) });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (focusFieldId) {
+      window.setTimeout(() => {
+        const el = document.getElementById(focusFieldId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if ('focus' in el && typeof el.focus === 'function') {
+            el.focus();
+          }
+        }
+      }, 150);
+    }
+  };
+
+  const handleSaveAndExit = async () => {
+    await flushSave();
+    navigate('/laboratorios');
+  };
+
+  return (
+    <div className="space-y-6">
+      <Lab01WizardHeader
+        currentStage={lab01.currentStage}
+        progressPercent={lab01.calculated.progressPercent}
+        timerSeconds={lab01.timerSecondsElapsed}
+        timerRunning={timerRunning}
+        saveStatusMessage={saveStatusMessage}
+        onToggleTimer={() => setTimerRunning((r) => !r)}
+        onSelectStage={(stage) => goToStage(stage)}
+        onPrev={() => {
+          if (lab01.currentStage > 1) {
+            goToStage((lab01.currentStage - 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7);
+          }
+        }}
+        onNext={() => {
+          if (lab01.currentStage < 7) {
+            goToStage((lab01.currentStage + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7);
+          }
+        }}
+        onSaveAndExit={() => void handleSaveAndExit()}
+        onOpenHelp={() => setHelpOpen(true)}
+      />
+
+      {lab01.currentStage === 1 && <Stage01Organization />}
+      {lab01.currentStage === 2 && <Stage02Positioning />}
+      {lab01.currentStage === 3 && <Stage03Trends />}
+      {lab01.currentStage === 4 && <Stage04Problems />}
+      {lab01.currentStage === 5 && <Stage05Prioritization />}
+      {lab01.currentStage === 6 && <Stage06Challenge />}
+      {lab01.currentStage === 7 && (
+        <Lab01SummaryEvidence
+          onJumpToField={(stage, fieldId) => goToStage(stage, fieldId)}
+          onEditResponses={() => goToStage(1)}
+        />
+      )}
+
+      {/* Barra inferior de navegación de etapa */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6">
+        <button
+          type="button"
+          onClick={() => {
+            if (lab01.currentStage > 1) {
+              goToStage((lab01.currentStage - 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7);
+            }
+          }}
+          disabled={lab01.currentStage === 1}
+          className="btn-secondary text-sm"
+        >
+          ← Etapa anterior
+        </button>
+
+        {lab01.currentStage < 7 && (
+          <button
+            type="button"
+            onClick={() =>
+              goToStage((lab01.currentStage + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7)
+            }
+            className="btn-primary text-sm"
+          >
+            {lab01.currentStage === 6 ? 'Ir a Resumen y Evidencia →' : 'Siguiente etapa →'}
+          </button>
+        )}
+      </div>
+
+      <GlossaryDrawer open={helpOpen} onClose={() => setHelpOpen(false)} />
+    </div>
+  );
+};

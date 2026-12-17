@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #152B47;
+  --color-institutional: #28649B;
+  --color-sky-soft: #DCEAF5;
+  --color-turquoise: #259D9B;
+  --color-canvas: #F5F7FA;
+  --color-surface: #FFFFFF;
+  --color-ink: #172B4D;
+  --color-muted: #64748B;
+  --color-success: #16835F;
+  --color-warning: #D97706;
+  --color-danger: #C24141;
+
+  --font-display: "Barlow", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #172B4D;
+    background-color: #F5F7FA;
+    font-feature-settings: "cv02", "cv03", "cv04";
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    color: #152B47;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #28649B;
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* Utilidades de tabla y lectura ejecutiva */
+.executive-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 2px rgba(21, 43, 71, 0.04);
+}
+
+.input-field {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #CBD5E1;
+  background-color: #FFFFFF;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: #172B4D;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input-field:focus {
+  border-color: #28649B;
+  box-shadow: 0 0 0 3px rgba(40, 100, 155, 0.12);
+  outline: none;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: #152B47;
+  color: #FFFFFF;
+  padding: 0.6rem 1.15rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 150ms ease, transform 100ms ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #1E3B61;
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #152B47;
+  padding: 0.55rem 1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #F8FAFC;
+  border-color: #94A3B8;
+}
+
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: #28649B;
+  color: #FFFFFF;
+  padding: 0.6rem 1.15rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 150ms ease;
+  cursor: pointer;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: #205280;
+}
