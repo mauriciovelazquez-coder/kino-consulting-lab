@@ -36,8 +36,48 @@ export const Stage06Challenge: React.FC = () => {
     });
   };
 
+  const insertDraftExecutiveStatement = () => {
+    const org = dossier.organizationProfile.organizationName.trim() || '[Organización]';
+    const probName = selectedProblem?.name.trim() || '[Problema prioritario]';
+    const consequence =
+      selectedProblem?.consequence.trim().replace(/\.$/, '') || '[consecuencia principal]';
+    const cause =
+      selectedProblem?.possibleCause.trim().replace(/\.$/, '') || '[hipótesis preliminar]';
+    const ind1 = stage06.indicators[0];
+    const magnitudeText = ind1.isCurrentValuePending
+      ? `cuya línea base (${ind1.name.trim() || 'indicador principal'}) está pendiente de determinar`
+      : ind1.currentValue !== null
+        ? `con un valor actual de ${ind1.currentValue} ${ind1.unit.trim()} frente a una meta de ${ind1.targetValue ?? 'mejora'} ${ind1.unit.trim()}`
+        : 'cuya magnitud preliminar requiere medición';
+
+    const draft = `${org} enfrenta como reto prioritario ${probName.toLowerCase()}, ${magnitudeText}. Esta situación ocasiona ${consequence.toLowerCase()}. Como hipótesis preliminar, el problema se asocia con ${cause.toLowerCase()}. El propósito del diagnóstico será confirmar las causas raíz con evidencia y evaluar alternativas de intervención.`;
+
+    updateLab01((prev) => ({
+      ...prev,
+      stage06: {
+        ...prev.stage06,
+        executiveStatement: draft,
+      },
+    }));
+  };
+
   return (
     <div className="space-y-6">
+      <datalist id="indicator-units-suggestions">
+        <option value="días hábiles" />
+        <option value="horas" />
+        <option value="%" />
+        <option value="pesos MXN" />
+        <option value="solicitudes" />
+        <option value="estudiantes" />
+      </datalist>
+      <datalist id="indicator-frequency-suggestions">
+        <option value="Semanal" />
+        <option value="Quincenal" />
+        <option value="Mensual" />
+        <option value="Cuatrimestral" />
+        <option value="Semestral" />
+      </datalist>
       <section className="executive-card p-6 space-y-3 border-l-4 border-l-[#28649B]">
         <p className="text-xs font-bold uppercase tracking-wider text-[#28649B]">
           Pregunta detonadora: ¿Cómo demostrarías que existe el problema y que posteriormente ha mejorado?
@@ -137,6 +177,7 @@ export const Stage06Challenge: React.FC = () => {
                   <input
                     id={`ind-${num}-unit`}
                     type="text"
+                    list="indicator-units-suggestions"
                     className="input-field"
                     value={ind.unit}
                     onChange={(e) => updateIndicator(index, { unit: e.target.value })}
@@ -333,6 +374,7 @@ export const Stage06Challenge: React.FC = () => {
                   <input
                     id={`ind-${num}-frequency`}
                     type="text"
+                    list="indicator-frequency-suggestions"
                     className="input-field"
                     value={ind.frequency}
                     onChange={(e) => updateIndicator(index, { frequency: e.target.value })}
@@ -371,12 +413,23 @@ export const Stage06Challenge: React.FC = () => {
               consecuencias, hipótesis preliminares y propósito del diagnóstico.
             </p>
           </div>
-          <span
-            data-testid="executive-statement-counter"
-            className={`text-xs font-bold ${exceedsStatement ? 'text-[#C24141]' : 'text-[#28649B]'}`}
-          >
-            {statementWords} / 150 palabras
-          </span>
+          <div className="flex items-center gap-3">
+            {!stage06.executiveStatement.trim() && (
+              <button
+                type="button"
+                onClick={insertDraftExecutiveStatement}
+                className="btn-secondary py-1.5 px-3 text-xs"
+              >
+                Insertar borrador guía con mis datos
+              </button>
+            )}
+            <span
+              data-testid="executive-statement-counter"
+              className={`text-xs font-bold ${exceedsStatement ? 'text-[#C24141]' : 'text-[#28649B]'}`}
+            >
+              {statementWords} / 150 palabras
+            </span>
+          </div>
         </div>
 
         <textarea

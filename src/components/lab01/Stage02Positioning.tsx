@@ -63,6 +63,151 @@ export const Stage02Positioning: React.FC = () => {
         ]
       : [];
 
+  const renderDimensionMatrix = (
+    title: string,
+    sectionId: string,
+    criteriaList: ReadonlyArray<{ key: keyof PositioningCriteriaState; number: number; label: string }>,
+    evaluatedCount: number,
+    average: number | null,
+    avgTestId: string,
+    accentColor: string,
+    justificationId: string,
+    justificationLabel: string,
+    justificationValue: string,
+    justificationPlaceholder: string,
+    onJustificationChange: (val: string) => void
+  ) => (
+    <section id={sectionId} className="executive-card p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-[#152B47]">{title}</h2>
+          <p className="text-xs text-[#64748B]">
+            Criterios numéricos evaluados: {evaluatedCount} de 5 (mínimo 3)
+          </p>
+        </div>
+        <div className="rounded-lg bg-[#DCEAF5]/60 px-3.5 py-1.5 text-right">
+          <span className="block text-[11px] font-semibold uppercase text-[#64748B]">Promedio</span>
+          <span data-testid={avgTestId} className="font-display text-lg font-bold text-[#152B47]">
+            {average !== null ? average.toFixed(2) : '—'}
+          </span>
+        </div>
+      </div>
+
+      {/* Vista móvil responsiva sin scroll horizontal */}
+      <div className="space-y-3 md:hidden">
+        {criteriaList.map((c) => {
+          const current = stage02.criteria[c.key];
+          return (
+            <div key={c.key} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/70 p-3 space-y-2">
+              <p className="text-sm font-semibold text-[#152B47]">
+                {c.number}. {c.label}
+              </p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {RATING_BUTTONS.map((btn) => {
+                  const selected = current === btn.value;
+                  return (
+                    <button
+                      key={`mob-${c.key}-${btn.value}`}
+                      type="button"
+                      onClick={() => setCriterion(c.key, btn.value)}
+                      aria-pressed={selected}
+                      aria-label={`${c.label}: ${btn.label}`}
+                      className={`rounded-md border px-2 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                        selected
+                          ? btn.value === 'insufficient'
+                            ? 'border-[#64748B] bg-[#64748B] text-white'
+                            : 'text-white'
+                          : 'border-[#CBD5E1] bg-white text-[#172B4D]'
+                      }`}
+                      style={
+                        selected && btn.value !== 'insufficient'
+                          ? { backgroundColor: accentColor, borderColor: accentColor }
+                          : undefined
+                      }
+                    >
+                      {btn.value === 'insufficient' ? 'Sin info' : btn.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Vista tabla ejecutiva en tablet y computadora */}
+      <div className="hidden md:block overflow-x-auto">
+        <table className="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold text-[#64748B]">
+              <th className="py-2.5 px-3">Criterio</th>
+              <th className="py-2.5 px-2 text-center">1 Muy def.</th>
+              <th className="py-2.5 px-2 text-center">2 Def.</th>
+              <th className="py-2.5 px-2 text-center">3 Acept.</th>
+              <th className="py-2.5 px-2 text-center">4 Bueno</th>
+              <th className="py-2.5 px-2 text-center">5 Exc.</th>
+              <th className="py-2.5 px-2 text-center">Sin info (S/I)</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E2E8F0]">
+            {criteriaList.map((c) => {
+              const current = stage02.criteria[c.key];
+              return (
+                <tr key={c.key} className="hover:bg-[#F8FAFC]/70">
+                  <td className="py-3 px-3 font-medium text-[#172B4D]">
+                    {c.number}. {c.label}
+                  </td>
+                  {RATING_BUTTONS.map((btn) => {
+                    const selected = current === btn.value;
+                    return (
+                      <td key={String(btn.value)} className="py-2 px-1.5 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setCriterion(c.key, btn.value)}
+                          aria-pressed={selected}
+                          aria-label={`${c.label}: ${btn.label}`}
+                          data-testid={`${c.key}-${btn.value}`}
+                          className={`min-w-[44px] rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            selected
+                              ? btn.value === 'insufficient'
+                                ? 'border-[#64748B] bg-[#64748B] text-white'
+                                : 'text-white'
+                              : 'border-[#CBD5E1] bg-white text-[#172B4D] hover:border-[#28649B] hover:bg-[#DCEAF5]/40'
+                          }`}
+                          style={
+                            selected && btn.value !== 'insufficient'
+                              ? { backgroundColor: accentColor, borderColor: accentColor }
+                              : undefined
+                          }
+                        >
+                          {btn.short}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <label htmlFor={justificationId} className="block text-sm font-semibold text-[#152B47] mb-1.5">
+          {justificationLabel} <span className="text-[#C24141]">*</span>
+        </label>
+        <textarea
+          id={justificationId}
+          rows={2}
+          className="input-field"
+          value={justificationValue}
+          onChange={(e) => onJustificationChange(e.target.value)}
+          placeholder={justificationPlaceholder}
+        />
+      </div>
+    </section>
+  );
+
   return (
     <div className="space-y-6">
       <section className="executive-card p-6 space-y-3 border-l-4 border-l-[#28649B]">
@@ -74,11 +219,17 @@ export const Stage02Positioning: React.FC = () => {
           resultados; la <strong>competitividad</strong> evalúa la capacidad para diferenciarse, atraer y
           retener clientes frente a los competidores.
         </p>
-        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-xs text-[#172B4D]">
-          <strong className="text-[#152B47]">Instrucciones:</strong> Selecciona tu evaluación en la escala
-          de 1 a 5 (o <em>Sin información suficiente</em>, que se excluye del promedio y no equivale a
-          cero). Se requieren al menos tres respuestas numéricas en cada dimensión. El punto de corte
-          pedagógico alto/bajo es <strong>{PEDAGOGICAL_CUTOFF}</strong>.
+        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-xs text-[#172B4D] space-y-1">
+          <p>
+            <strong className="text-[#152B47]">Instrucciones:</strong> Selecciona tu evaluación en la escala{' '}
+            <strong>1</strong> (Muy deficiente) a <strong>5</strong> (Excelente), o{' '}
+            <strong>S/I (Sin información suficiente)</strong> cuando no cuentes con datos (se excluye del
+            promedio y no equivale a cero).
+          </p>
+          <p className="text-[#64748B]">
+            Se requieren al menos tres respuestas numéricas en cada dimensión. El punto de corte pedagógico
+            alto/bajo es <strong>{PEDAGOGICAL_CUTOFF}</strong>.
+          </p>
         </div>
       </section>
 
@@ -90,191 +241,43 @@ export const Stage02Positioning: React.FC = () => {
         </p>
       </CollapsibleExample>
 
-      {/* Dimensión A: Productividad */}
-      <section id="prod-table" className="executive-card p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold text-[#152B47]">Dimensión A. Productividad</h2>
-            <p className="text-xs text-[#64748B]">
-              Criterios numéricos evaluados: {calculated.productivityEvaluatedCount} de 5 (mínimo 3)
-            </p>
-          </div>
-          <div className="rounded-lg bg-[#DCEAF5]/60 px-3.5 py-1.5 text-right">
-            <span className="block text-[11px] font-semibold uppercase text-[#64748B]">Promedio</span>
-            <span data-testid="productivity-avg" className="font-display text-lg font-bold text-[#152B47]">
-              {calculated.productivityAverage !== null
-                ? calculated.productivityAverage.toFixed(2)
-                : '—'}
-            </span>
-          </div>
-        </div>
+      {renderDimensionMatrix(
+        'Dimensión A. Productividad',
+        'prod-table',
+        PRODUCTIVITY_CRITERIA,
+        calculated.productivityEvaluatedCount,
+        calculated.productivityAverage,
+        'productivity-avg',
+        '#152B47',
+        'productivityJustification',
+        'Justificación breve de Productividad',
+        stage02.productivityJustification,
+        'Explica brevemente qué evidencia o hechos cotidianos respaldan tu calificación de productividad.',
+        (val) =>
+          updateLab01((prev) => ({
+            ...prev,
+            stage02: { ...prev.stage02, productivityJustification: val },
+          }))
+      )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold text-[#64748B]">
-                <th className="py-2.5 px-3">Criterio</th>
-                <th className="py-2.5 px-3 text-center">1 Muy def.</th>
-                <th className="py-2.5 px-3 text-center">2 Def.</th>
-                <th className="py-2.5 px-3 text-center">3 Acept.</th>
-                <th className="py-2.5 px-3 text-center">4 Bueno</th>
-                <th className="py-2.5 px-3 text-center">5 Exc.</th>
-                <th className="py-2.5 px-3 text-center">Sin info</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {PRODUCTIVITY_CRITERIA.map((c) => {
-                const current = stage02.criteria[c.key];
-                return (
-                  <tr key={c.key} className="hover:bg-[#F8FAFC]/70">
-                    <td className="py-3 px-3 font-medium text-[#172B4D]">
-                      {c.number}. {c.label}
-                    </td>
-                    {RATING_BUTTONS.map((btn) => {
-                      const selected = current === btn.value;
-                      return (
-                        <td key={String(btn.value)} className="py-2 px-1.5 text-center">
-                          <button
-                            type="button"
-                            onClick={() => setCriterion(c.key, btn.value)}
-                            aria-pressed={selected}
-                            aria-label={`${c.label}: ${btn.label}`}
-                            data-testid={`${c.key}-${btn.value}`}
-                            className={`min-w-[44px] rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                              selected
-                                ? btn.value === 'insufficient'
-                                  ? 'border-[#64748B] bg-[#64748B] text-white'
-                                  : 'border-[#152B47] bg-[#152B47] text-white'
-                                : 'border-[#CBD5E1] bg-white text-[#172B4D] hover:border-[#28649B] hover:bg-[#DCEAF5]/40'
-                            }`}
-                          >
-                            {btn.short}
-                          </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div>
-          <label
-            htmlFor="productivityJustification"
-            className="block text-sm font-semibold text-[#152B47] mb-1.5"
-          >
-            Justificación breve de Productividad <span className="text-[#C24141]">*</span>
-          </label>
-          <textarea
-            id="productivityJustification"
-            rows={2}
-            className="input-field"
-            value={stage02.productivityJustification}
-            onChange={(e) =>
-              updateLab01((prev) => ({
-                ...prev,
-                stage02: { ...prev.stage02, productivityJustification: e.target.value },
-              }))
-            }
-            placeholder="Explica brevemente qué evidencia o hechos cotidianos respaldan tu calificación de productividad."
-          />
-        </div>
-      </section>
-
-      {/* Dimensión B: Competitividad */}
-      <section id="comp-table" className="executive-card p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold text-[#152B47]">Dimensión B. Competitividad</h2>
-            <p className="text-xs text-[#64748B]">
-              Criterios numéricos evaluados: {calculated.competitivenessEvaluatedCount} de 5 (mínimo 3)
-            </p>
-          </div>
-          <div className="rounded-lg bg-[#DCEAF5]/60 px-3.5 py-1.5 text-right">
-            <span className="block text-[11px] font-semibold uppercase text-[#64748B]">Promedio</span>
-            <span data-testid="competitiveness-avg" className="font-display text-lg font-bold text-[#152B47]">
-              {calculated.competitivenessAverage !== null
-                ? calculated.competitivenessAverage.toFixed(2)
-                : '—'}
-            </span>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold text-[#64748B]">
-                <th className="py-2.5 px-3">Criterio</th>
-                <th className="py-2.5 px-3 text-center">1 Muy def.</th>
-                <th className="py-2.5 px-3 text-center">2 Def.</th>
-                <th className="py-2.5 px-3 text-center">3 Acept.</th>
-                <th className="py-2.5 px-3 text-center">4 Bueno</th>
-                <th className="py-2.5 px-3 text-center">5 Exc.</th>
-                <th className="py-2.5 px-3 text-center">Sin info</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {COMPETITIVENESS_CRITERIA.map((c) => {
-                const current = stage02.criteria[c.key];
-                return (
-                  <tr key={c.key} className="hover:bg-[#F8FAFC]/70">
-                    <td className="py-3 px-3 font-medium text-[#172B4D]">
-                      {c.number}. {c.label}
-                    </td>
-                    {RATING_BUTTONS.map((btn) => {
-                      const selected = current === btn.value;
-                      return (
-                        <td key={String(btn.value)} className="py-2 px-1.5 text-center">
-                          <button
-                            type="button"
-                            onClick={() => setCriterion(c.key, btn.value)}
-                            aria-pressed={selected}
-                            aria-label={`${c.label}: ${btn.label}`}
-                            data-testid={`${c.key}-${btn.value}`}
-                            className={`min-w-[44px] rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                              selected
-                                ? btn.value === 'insufficient'
-                                  ? 'border-[#64748B] bg-[#64748B] text-white'
-                                  : 'border-[#28649B] bg-[#28649B] text-white'
-                                : 'border-[#CBD5E1] bg-white text-[#172B4D] hover:border-[#28649B] hover:bg-[#DCEAF5]/40'
-                            }`}
-                          >
-                            {btn.short}
-                          </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div>
-          <label
-            htmlFor="competitivenessJustification"
-            className="block text-sm font-semibold text-[#152B47] mb-1.5"
-          >
-            Justificación breve de Competitividad <span className="text-[#C24141]">*</span>
-          </label>
-          <textarea
-            id="competitivenessJustification"
-            rows={2}
-            className="input-field"
-            value={stage02.competitivenessJustification}
-            onChange={(e) =>
-              updateLab01((prev) => ({
-                ...prev,
-                stage02: { ...prev.stage02, competitivenessJustification: e.target.value },
-              }))
-            }
-            placeholder="Describe la percepción de los clientes, posicionamiento frente a competidores y capacidad de adaptación."
-          />
-        </div>
-      </section>
+      {renderDimensionMatrix(
+        'Dimensión B. Competitividad',
+        'comp-table',
+        COMPETITIVENESS_CRITERIA,
+        calculated.competitivenessEvaluatedCount,
+        calculated.competitivenessAverage,
+        'competitiveness-avg',
+        '#28649B',
+        'competitivenessJustification',
+        'Justificación breve de Competitividad',
+        stage02.competitivenessJustification,
+        'Describe la percepción de los clientes, posicionamiento frente a competidores y capacidad de adaptación.',
+        (val) =>
+          updateLab01((prev) => ({
+            ...prev,
+            stage02: { ...prev.stage02, competitivenessJustification: val },
+          }))
+      )}
 
       {/* Matriz interactiva de 4 cuadrantes */}
       <section className="executive-card p-6 space-y-5">

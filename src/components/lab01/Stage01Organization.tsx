@@ -1,10 +1,19 @@
 import React from 'react';
 import { useDossier } from '../../db/DossierContext';
 import { getStage01Feedback } from '../../domain/feedback';
-import type { CollaboratorRange } from '../../types/dossier';
+import type { CollaboratorRange, OrganizationType } from '../../types/dossier';
 import { countWords } from '../../utils/formatters';
 import { CollapsibleExample } from '../common/CollapsibleExample';
 import { RuleFeedbackBox } from '../common/RuleFeedbackBox';
+
+const ORGANIZATION_TYPES: Array<Exclude<OrganizationType, ''>> = [
+  'Empresa privada',
+  'Institución educativa',
+  'Organización gubernamental',
+  'Organización de la sociedad civil',
+  'Empresa familiar',
+  'Otro',
+];
 
 const COLLABORATOR_OPTIONS: Array<Exclude<CollaboratorRange, ''>> = [
   '1 a 10',
@@ -43,8 +52,9 @@ export const Stage01Organization: React.FC = () => {
         </p>
         <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-xs text-[#172B4D]">
           <strong className="text-[#152B47]">Instrucciones de trabajo:</strong> Verifica o completa los
-          datos recuperados automáticamente desde <em>Mi organización</em>. Redacta la propuesta de valor en
-          un máximo de 60 palabras.
+          datos recuperados automáticamente desde <em>Mi organización</em> (cualquier cambio se guarda en tu
+          expediente general para los siete laboratorios). Redacta la propuesta de valor en un máximo de 60
+          palabras.
         </div>
       </section>
 
@@ -109,11 +119,69 @@ export const Stage01Organization: React.FC = () => {
                 updateOrganizationProfile({ sector: e.target.value });
                 markConfirmed();
               }}
-              placeholder="Ej. Comercio minorista, educación, manufactura..."
+              placeholder="Ej. Educación superior, manufactura, servicios de salud..."
             />
           </div>
 
           <div>
+            <label htmlFor="organizationType" className="block text-sm font-semibold text-[#152B47] mb-1.5">
+              Tipo de organización
+            </label>
+            <select
+              id="organizationType"
+              className="input-field"
+              value={profile.organizationType}
+              onChange={(e) => {
+                updateOrganizationProfile({
+                  organizationType: e.target.value as OrganizationType,
+                });
+                markConfirmed();
+              }}
+            >
+              <option value="">Selecciona una opción...</option>
+              {ORGANIZATION_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="city" className="block text-sm font-semibold text-[#152B47] mb-1.5">
+              Ciudad
+            </label>
+            <input
+              id="city"
+              type="text"
+              className="input-field"
+              value={profile.city}
+              onChange={(e) => {
+                updateOrganizationProfile({ city: e.target.value });
+                markConfirmed();
+              }}
+              placeholder="Ej. Hermosillo"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="state" className="block text-sm font-semibold text-[#152B47] mb-1.5">
+              Estado
+            </label>
+            <input
+              id="state"
+              type="text"
+              className="input-field"
+              value={profile.state}
+              onChange={(e) => {
+                updateOrganizationProfile({ state: e.target.value });
+                markConfirmed();
+              }}
+              placeholder="Ej. Sonora"
+            />
+          </div>
+
+          <div className="md:col-span-2">
             <label htmlFor="collaboratorsRange" className="block text-sm font-semibold text-[#152B47] mb-1.5">
               Número de colaboradores <span className="text-[#C24141]">*</span>
             </label>
@@ -218,6 +286,23 @@ export const Stage01Organization: React.FC = () => {
                 Has excedido el límite de 60 palabras. Reduce {wordCount - 60} palabra(s).
               </p>
             )}
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="generalDescription" className="block text-sm font-semibold text-[#152B47] mb-1.5">
+              Descripción general de la organización (opcional)
+            </label>
+            <textarea
+              id="generalDescription"
+              rows={2}
+              className="input-field"
+              value={profile.generalDescription}
+              onChange={(e) => {
+                updateOrganizationProfile({ generalDescription: e.target.value });
+                markConfirmed();
+              }}
+              placeholder="Contexto breve: años de operación, modelo de servicio o alcance regional."
+            />
           </div>
         </div>
       </section>

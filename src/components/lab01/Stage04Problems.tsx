@@ -30,12 +30,41 @@ export const Stage04Problems: React.FC = () => {
     });
   };
 
+  const completedProblems = problems.filter(
+    (p) =>
+      p.name.trim() &&
+      p.area.trim() &&
+      p.description.trim() &&
+      p.symptom.trim() &&
+      p.possibleCause.trim() &&
+      p.consequence.trim() &&
+      p.evidence.trim()
+  ).length;
+
   return (
     <div className="space-y-6">
+      <datalist id="organizational-areas-suggestions">
+        <option value="Admisiones y Promoción" />
+        <option value="Control Escolar y Servicios Escolares" />
+        <option value="Dirección Académica" />
+        <option value="Vinculación Empresarial" />
+        <option value="Operaciones y Logística" />
+        <option value="Comercial y Ventas" />
+        <option value="Atención a Clientes" />
+        <option value="Capital Humano" />
+        <option value="Finanzas y Administración" />
+        <option value="Tecnologías de Información" />
+      </datalist>
+
       <section className="executive-card p-6 space-y-3 border-l-4 border-l-[#28649B]">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#28649B]">
-          Pregunta detonadora: ¿Qué está impidiendo que tu organización genere mayor valor?
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#28649B]">
+            Pregunta detonadora: ¿Qué está impidiendo que tu organización genere mayor valor?
+          </p>
+          <span className="rounded-full bg-[#DCEAF5] px-3 py-0.5 text-xs font-bold text-[#152B47]">
+            {completedProblems} de 3 problemas completos
+          </span>
+        </div>
         <p className="text-sm text-[#172B4D] leading-relaxed">
           Un problema organizacional debe describir una <strong>situación observable que afecta los resultados de la organización</strong>.
           Evita limitar el análisis únicamente al departamento donde laboras; considera una perspectiva
@@ -138,10 +167,11 @@ export const Stage04Problems: React.FC = () => {
                   <input
                     id={`problem-${num}-area`}
                     type="text"
+                    list="organizational-areas-suggestions"
                     className="input-field"
                     value={problem.area}
                     onChange={(e) => updateProblem(index, { area: e.target.value })}
-                    placeholder="Ej. Operaciones, Comercial, Atención al cliente..."
+                    placeholder="Ej. Admisiones, Operaciones, Comercial..."
                   />
                 </div>
 

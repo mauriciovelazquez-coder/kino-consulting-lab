@@ -269,7 +269,9 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>1. Perfil organizacional y propuesta de valor</Text>
+        <Text style={styles.sectionTitle} minPresenceAhead={90}>
+          1. Perfil organizacional y propuesta de valor
+        </Text>
         <View style={styles.card}>
           <Text style={styles.subTitle}>Propuesta de valor</Text>
           <Text>{profile.valueProposal || 'Sin registrar.'}</Text>
@@ -297,7 +299,9 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>2. Posición competitiva preliminar (Productividad vs. Competitividad)</Text>
+        <Text style={styles.sectionTitle} minPresenceAhead={90}>
+          2. Posición competitiva preliminar (Productividad vs. Competitividad)
+        </Text>
         <View style={styles.card} wrap={false}>
           <View style={styles.rowTwoCol}>
             <View style={{ width: '54%' }}>
@@ -361,49 +365,56 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
 
       {/* PÁGINA 2 — ANÁLISIS Y PRIORIZACIÓN */}
       <Page size="LETTER" style={styles.page} wrap>
-        <Text style={[styles.sectionTitle, { marginTop: 0, marginBottom: 4 }]}>
+        <Text style={[styles.sectionTitle, { marginTop: 0, marginBottom: 4 }]} minPresenceAhead={90}>
           3. Análisis de tendencias del entorno (horizonte 24 meses)
         </Text>
 
-        <View style={[styles.table, { marginBottom: 5 }]}>
-          <View style={[styles.tableHeader, { paddingVertical: 3.5 }]}>
-            <Text style={{ width: '36%' }}>Tendencia</Text>
-            <Text style={{ width: '10%', textAlign: 'center' }}>Imp.</Text>
-            <Text style={{ width: '10%', textAlign: 'center' }}>Prob.</Text>
-            <Text style={{ width: '12%', textAlign: 'center' }}>Exposición</Text>
-            <Text style={{ width: '14%' }}>Nivel</Text>
-            <Text style={{ width: '18%' }}>Clasificación</Text>
-          </View>
-          {trendsCalc.sortedItems.map((t, idx) => (
-            <View
-              key={t.id}
-              style={[styles.tableRow, { paddingVertical: 3 }, idx % 2 === 1 ? styles.tableRowAlt : {}]}
-              wrap={false}
-            >
-              <Text style={{ width: '36%', fontWeight: 600 }}>{t.name}</Text>
-              <Text style={{ width: '10%', textAlign: 'center' }}>{t.impact ?? '—'}</Text>
-              <Text style={{ width: '10%', textAlign: 'center' }}>{t.probability ?? '—'}</Text>
-              <Text style={{ width: '12%', textAlign: 'center', fontWeight: 700 }}>
-                {t.exposure ?? '—'}
-              </Text>
-              <Text style={{ width: '14%' }}>{t.exposureLevel ?? '—'}</Text>
-              <Text style={{ width: '18%', textTransform: 'capitalize' }}>
-                {t.classification ?? '—'}
-              </Text>
+        <View style={[styles.rowTwoCol, { gap: 8, marginBottom: 5, alignItems: 'flex-start' }]} wrap={false}>
+          <View style={{ width: '55%' }}>
+            <View style={[styles.table, { marginBottom: 0 }]}>
+              <View style={[styles.tableHeader, { paddingVertical: 3, fontSize: 7.3 }]}>
+                <Text style={{ width: '43%' }}>Tendencia</Text>
+                <Text style={{ width: '9%', textAlign: 'center' }}>I</Text>
+                <Text style={{ width: '9%', textAlign: 'center' }}>P</Text>
+                <Text style={{ width: '14%', textAlign: 'center' }}>Exp.</Text>
+                <Text style={{ width: '25%' }}>Tipo</Text>
+              </View>
+              {trendsCalc.sortedItems.map((t, idx) => (
+                <View
+                  key={t.id}
+                  style={[
+                    styles.tableRow,
+                    { paddingVertical: 2.5, paddingHorizontal: 4, fontSize: 7.3 },
+                    idx % 2 === 1 ? styles.tableRowAlt : {},
+                  ]}
+                >
+                  <Text style={{ width: '43%', fontWeight: 600 }}>{t.name}</Text>
+                  <Text style={{ width: '9%', textAlign: 'center' }}>{t.impact ?? '—'}</Text>
+                  <Text style={{ width: '9%', textAlign: 'center' }}>{t.probability ?? '—'}</Text>
+                  <Text style={{ width: '14%', textAlign: 'center', fontWeight: 700 }}>
+                    {t.exposure ?? '—'}
+                  </Text>
+                  <Text style={{ width: '25%', textTransform: 'capitalize' }}>
+                    {t.classification ?? '—'}
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
+          </View>
+
+          <View style={[styles.card, { width: '45%', padding: 5, marginBottom: 0 }]}>
+            <Text style={[styles.metaLabel, { fontSize: 6.8, marginBottom: 2 }]}>
+              Exposición (Impacto × Probabilidad)
+            </Text>
+            <PdfExposureBarChart trends={trendsCalc.sortedItems} />
+          </View>
         </View>
 
-        <View style={[styles.card, { padding: 6, marginBottom: 5 }]} wrap={false}>
-          <Text style={[styles.metaLabel, { marginBottom: 2 }]}>Gráfica de exposición (Impacto × Probabilidad)</Text>
-          <PdfExposureBarChart trends={trendsCalc.sortedItems} />
-        </View>
-
-        <View style={[styles.softCard, { padding: 6, marginBottom: 5 }]}>
+        <View style={[styles.softCard, { padding: 4.5, marginBottom: 3.5 }]} wrap={false}>
           <View style={styles.rowTwoCol}>
             <View style={styles.colHalf}>
               <Text style={styles.metaLabel}>Principal amenaza identificada</Text>
-              <Text style={{ fontWeight: 700, color: '#152B47', fontSize: 8.3 }}>
+              <Text style={{ fontWeight: 700, color: '#152B47', fontSize: 7.8 }}>
                 {resolveTrendLabel(
                   lab01.stage03.selectedMainThreat,
                   dossier,
@@ -413,7 +424,7 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
             </View>
             <View style={styles.colHalf}>
               <Text style={styles.metaLabel}>Principal oportunidad identificada</Text>
-              <Text style={{ fontWeight: 700, color: '#152B47', fontSize: 8.3 }}>
+              <Text style={{ fontWeight: 700, color: '#152B47', fontSize: 7.8 }}>
                 {resolveTrendLabel(
                   lab01.stage03.selectedMainOpportunity,
                   dossier,
@@ -422,36 +433,36 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
               </Text>
             </View>
           </View>
-          <Text style={[styles.metaLabel, { marginTop: 3 }]}>Impacto esperado en la organización</Text>
-          <Text style={{ fontSize: 8 }}>{lab01.stage03.impactExplanation || '—'}</Text>
+          <Text style={[styles.metaLabel, { marginTop: 2 }]}>Impacto esperado en la organización</Text>
+          <Text style={{ fontSize: 7.5 }}>{lab01.stage03.impactExplanation || '—'}</Text>
         </View>
 
-        <Text style={[styles.sectionTitle, { marginTop: 6, marginBottom: 4 }]}>
+        <Text style={[styles.sectionTitle, { marginTop: 3.5, marginBottom: 3 }]} minPresenceAhead={90}>
           4. Problemas organizacionales identificados
         </Text>
         {lab01.stage04.problems.map((p, idx) => (
-          <View key={p.id} style={[styles.card, { padding: 5.5, marginBottom: 4 }]} wrap={false}>
-            <Text style={{ fontFamily: 'Barlow', fontSize: 8.8, fontWeight: 700, color: '#152B47' }}>
+          <View key={p.id} style={[styles.card, { padding: 4, marginBottom: 2.8 }]} wrap={false}>
+            <Text style={{ fontFamily: 'Barlow', fontSize: 8.2, fontWeight: 700, color: '#152B47' }}>
               0{idx + 1}. {p.name || 'Sin nombre'} ({p.area || 'Área sin definir'})
             </Text>
-            <Text style={{ fontSize: 7.7, marginTop: 1 }}>{p.description || '—'}</Text>
-            <View style={[styles.rowTwoCol, { marginTop: 2 }]}>
+            <Text style={{ fontSize: 7.3, marginTop: 0.8 }}>{p.description || '—'}</Text>
+            <View style={[styles.rowTwoCol, { marginTop: 1.2 }]}>
               <View style={styles.colHalf}>
-                <Text style={{ fontSize: 7.5 }}>
+                <Text style={{ fontSize: 7.1 }}>
                   <Text style={styles.badgeInfo}>Síntoma (hecho): </Text>
                   {p.symptom || '—'}
                 </Text>
-                <Text style={{ fontSize: 7.5, marginTop: 1 }}>
+                <Text style={{ fontSize: 7.1, marginTop: 0.8 }}>
                   <Text style={{ fontWeight: 700 }}>Consecuencia: </Text>
                   {p.consequence || '—'}
                 </Text>
               </View>
               <View style={styles.colHalf}>
-                <Text style={{ fontSize: 7.5 }}>
+                <Text style={{ fontSize: 7.1 }}>
                   <Text style={styles.badgeWarning}>Posible causa (hipótesis): </Text>
                   {p.possibleCause || '—'}
                 </Text>
-                <Text style={{ fontSize: 7.5, marginTop: 1 }}>
+                <Text style={{ fontSize: 7.1, marginTop: 0.8 }}>
                   <Text style={styles.badgeSuccess}>
                     Evidencia ({p.evidenceStatus}):{' '}
                   </Text>
@@ -462,46 +473,49 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
           </View>
         ))}
 
-        <Text style={[styles.sectionTitle, { marginTop: 6, marginBottom: 4 }]}>
+        <Text style={[styles.sectionTitle, { marginTop: 3.5, marginBottom: 3 }]} minPresenceAhead={90}>
           5. Matriz de priorización y selección del reto
         </Text>
-        <View style={[styles.table, { marginBottom: 5 }]}>
-          <View style={[styles.tableHeader, { paddingVertical: 3.5 }]}>
-            <Text style={{ width: '34%' }}>Problema</Text>
-            <Text style={{ width: '10%', textAlign: 'center' }}>Comp. 30%</Text>
-            <Text style={{ width: '10%', textAlign: 'center' }}>Econ. 25%</Text>
-            <Text style={{ width: '10%', textAlign: 'center' }}>Urg. 15%</Text>
-            <Text style={{ width: '10%', textAlign: 'center' }}>Viab. 15%</Text>
-            <Text style={{ width: '10%', textAlign: 'center' }}>Info. 15%</Text>
-            <Text style={{ width: '16%', textAlign: 'center' }}>Puntaje / Rank</Text>
-          </View>
-          {prio.rows.map((r, idx) => (
-            <View
-              key={r.problemId}
-              style={[styles.tableRow, { paddingVertical: 3 }, idx % 2 === 1 ? styles.tableRowAlt : {}]}
-              wrap={false}
-            >
-              <Text style={{ width: '34%', fontWeight: 600 }}>{r.problemName}</Text>
-              <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.competitiveness ?? '—'}</Text>
-              <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.economic ?? '—'}</Text>
-              <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.urgency ?? '—'}</Text>
-              <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.feasibility ?? '—'}</Text>
-              <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.information ?? '—'}</Text>
-              <Text style={{ width: '16%', textAlign: 'center', fontWeight: 700 }}>
-                {r.weightedScore !== null ? `${r.weightedScore.toFixed(2)} (#${r.rank ?? '—'})` : '—'}
-              </Text>
+        {/* Combinar Tabla de Priorización y Gráfica en un bloque único para que Página 2 cierre exactamente con los 3 retos y su selección */}
+        <View style={[styles.card, { padding: 4, marginBottom: 0 }]} wrap={false}>
+          <View style={[styles.table, { marginBottom: 3 }]}>
+            <View style={[styles.tableHeader, { paddingVertical: 2.5, fontSize: 7.2 }]}>
+              <Text style={{ width: '34%' }}>Problema</Text>
+              <Text style={{ width: '10%', textAlign: 'center' }}>Comp. 30%</Text>
+              <Text style={{ width: '10%', textAlign: 'center' }}>Econ. 25%</Text>
+              <Text style={{ width: '10%', textAlign: 'center' }}>Urg. 15%</Text>
+              <Text style={{ width: '10%', textAlign: 'center' }}>Viab. 15%</Text>
+              <Text style={{ width: '10%', textAlign: 'center' }}>Info. 15%</Text>
+              <Text style={{ width: '16%', textAlign: 'center' }}>Puntaje / Rank</Text>
             </View>
-          ))}
-        </View>
-
-        <View style={[styles.card, { padding: 6, marginBottom: 4 }]} wrap={false}>
+            {prio.rows.map((r, idx) => (
+              <View
+                key={r.problemId}
+                style={[
+                  styles.tableRow,
+                  { paddingVertical: 2, fontSize: 7.3 },
+                  idx % 2 === 1 ? styles.tableRowAlt : {},
+                ]}
+              >
+                <Text style={{ width: '34%', fontWeight: 600 }}>{r.problemName}</Text>
+                <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.competitiveness ?? '—'}</Text>
+                <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.economic ?? '—'}</Text>
+                <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.urgency ?? '—'}</Text>
+                <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.feasibility ?? '—'}</Text>
+                <Text style={{ width: '10%', textAlign: 'center' }}>{r.scores.information ?? '—'}</Text>
+                <Text style={{ width: '16%', textAlign: 'center', fontWeight: 700 }}>
+                  {r.weightedScore !== null ? `${r.weightedScore.toFixed(2)} (#${r.rank ?? '—'})` : '—'}
+                </Text>
+              </View>
+            ))}
+          </View>
           <PdfPrioritizationChart rows={prio.rows} />
-          <View style={{ marginTop: 4, borderTopWidth: 1, borderTopColor: '#E2E8F0', paddingTop: 3 }}>
-            <Text style={{ fontSize: 8 }}>
+          <View style={{ marginTop: 2, borderTopWidth: 1, borderTopColor: '#E2E8F0', paddingTop: 2 }}>
+            <Text style={{ fontSize: 7.4 }}>
               <Text style={{ fontWeight: 700, color: '#152B47' }}>Problema seleccionado: </Text>
               {selectedProblem?.name || 'Sin seleccionar'}
             </Text>
-            <Text style={{ fontSize: 7.8, marginTop: 1 }}>
+            <Text style={{ fontSize: 7.2, marginTop: 0.8 }}>
               <Text style={{ fontWeight: 700, color: '#152B47' }}>Justificación de la selección: </Text>
               {lab01.stage05.selectionJustification || '—'}
             </Text>
@@ -513,7 +527,7 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
 
       {/* PÁGINA 3 — RETO DE CONSULTORÍA */}
       <Page size="LETTER" style={styles.page} wrap>
-        <Text style={[styles.sectionTitle, { marginTop: 0 }]}>
+        <Text style={[styles.sectionTitle, { marginTop: 0 }]} minPresenceAhead={90}>
           6. Planteamiento ejecutivo del reto de consultoría
         </Text>
         <View style={styles.softCard}>
@@ -522,7 +536,9 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
           </Text>
         </View>
 
-        <Text style={styles.sectionTitle}>7. Indicadores preliminares de diagnóstico</Text>
+        <Text style={styles.sectionTitle} minPresenceAhead={90}>
+          7. Indicadores preliminares de diagnóstico
+        </Text>
         <View style={styles.table}>
           <View style={styles.tableHeader}>
             <Text style={{ width: '24%' }}>Indicador y fórmula</Text>
@@ -589,8 +605,10 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
           })}
         </View>
 
-        <Text style={styles.sectionTitle}>8. Información pendiente y próximos pasos del diagnóstico</Text>
-        <View style={styles.card}>
+        <Text style={styles.sectionTitle} minPresenceAhead={90}>
+          8. Información pendiente y próximos pasos del diagnóstico
+        </Text>
+        <View style={styles.card} wrap={false}>
           <Text style={styles.subTitle}>Información requerida antes de proponer una intervención</Text>
           <Text>{lab01.stage06.reflectionPendingInfo || '—'}</Text>
 
@@ -610,7 +628,9 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
           )}
         </View>
 
-        <Text style={styles.sectionTitle}>9. Reflexión final y conclusiones del estudiante</Text>
+        <Text style={styles.sectionTitle} minPresenceAhead={90}>
+          9. Reflexión final y conclusiones del estudiante
+        </Text>
         <View style={styles.card}>
           <Text style={styles.subTitle}>Aprendizaje sobre la competitividad de la organización</Text>
           <Text>{lab01.stage06.reflectionLearning || '—'}</Text>

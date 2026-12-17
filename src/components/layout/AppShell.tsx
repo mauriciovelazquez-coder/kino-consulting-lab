@@ -30,7 +30,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-y-auto">
+      <div id="app-scroll-container" className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-y-auto">
         <Topbar
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenBackup={() => setBackupOpen(true)}

@@ -249,7 +249,27 @@ export const Stage05Prioritization: React.FC = () => {
 
       {/* Selección y justificación */}
       <section className="executive-card p-6 space-y-4">
-        <h2 className="text-lg font-bold text-[#152B47]">Decisión y justificación de consultoría</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-[#152B47]">Decisión y justificación de consultoría</h2>
+          {calculated.recommendedIds.length === 1 && (
+            <button
+              type="button"
+              onClick={() =>
+                updateLab01((prev) => ({
+                  ...prev,
+                  stage05: {
+                    ...prev.stage05,
+                    selectedProblemId: calculated.recommendedIds[0]!,
+                  },
+                }))
+              }
+              className="btn-secondary py-1.5 px-3 text-xs"
+            >
+              <Award className="h-3.5 w-3.5 text-[#16835F]" aria-hidden="true" />
+              Seleccionar problema recomendado
+            </button>
+          )}
+        </div>
 
         <div>
           <label htmlFor="selectedProblemId" className="block text-sm font-semibold text-[#152B47] mb-1.5">

@@ -43,14 +43,16 @@ npm run dev
 
 ## Despliegue en GitHub Pages
 
-El flujo `.github/workflows/deploy.yml` ejecuta automáticamente en cada push a `main`:
+Puedes publicar el sitio estático compilado en GitHub Pages de dos formas:
 
-1. `npm ci`
-2. `npm run typecheck`
-3. `npm run test:run`
-4. `npm run test:e2e`
-5. `npm run build`
-6. Publicación del directorio `dist/` mediante `actions/deploy-pages`.
+1. **Publicación directa a la rama `gh-pages` (`npm run deploy`)**: ejecuta `scripts/deploy-gh-pages.mjs`, compila `dist/` y actualiza la rama `gh-pages` sin requerir permisos adicionales de workflows.
+2. **GitHub Actions (opcional si tu token tiene permiso `workflow`)**: copia `docs/github-actions-deploy.yml` a `.github/workflows/deploy.yml` para automatizar el flujo en cada push a `main`:
+   - `npm ci`
+   - `npm run typecheck`
+   - `npm run test:run`
+   - `npm run test:e2e`
+   - `npm run build`
+   - Publicación mediante `actions/deploy-pages`.
 
 ## Documentación complementaria
 

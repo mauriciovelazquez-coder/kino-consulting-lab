@@ -3,7 +3,10 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   Pause,
   Play,
   Save,
@@ -14,10 +17,13 @@ import { formatTimerClock } from '../../utils/formatters';
 interface Lab01WizardHeaderProps {
   currentStage: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   progressPercent: number;
+  stageCompletion: Record<1 | 2 | 3 | 4 | 5 | 6, boolean>;
   timerSeconds: number;
   timerRunning: boolean;
+  timerVisible: boolean;
   saveStatusMessage: string;
   onToggleTimer: () => void;
+  onToggleTimerVisibility: () => void;
   onSelectStage: (stage: 1 | 2 | 3 | 4 | 5 | 6 | 7) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -28,10 +34,13 @@ interface Lab01WizardHeaderProps {
 export const Lab01WizardHeader: React.FC<Lab01WizardHeaderProps> = ({
   currentStage,
   progressPercent,
+  stageCompletion,
   timerSeconds,
   timerRunning,
+  timerVisible,
   saveStatusMessage,
   onToggleTimer,
+  onToggleTimerVisibility,
   onSelectStage,
   onPrev,
   onNext,
@@ -44,6 +53,7 @@ export const Lab01WizardHeader: React.FC<Lab01WizardHeaderProps> = ({
       : undefined;
 
   const isOver35Min = timerSeconds >= 35 * 60;
+  const allStagesComplete = Object.values(stageCompletion).every(Boolean);
 
   return (
     <div className="executive-card p-5 space-y-4">
@@ -68,32 +78,52 @@ export const Lab01WizardHeader: React.FC<Lab01WizardHeaderProps> = ({
           </h1>
         </div>
 
-        {/* Cronómetro opcional pausable + estado de guardado */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-              isOver35Min
-                ? 'border-[#D97706]/40 bg-[#D97706]/5 text-[#D97706]'
-                : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#152B47]'
-            }`}
-            title="Cronómetro opcional de sesión (no bloquea la actividad al cumplir 35 minutos)"
-          >
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="font-mono tabular-nums">{formatTimerClock(timerSeconds)}</span>
-            <span className="text-[11px] font-normal text-[#64748B]">/ 35:00</span>
+        {/* Cronómetro opcional pausable + ocultable + estado de guardado */}
+        <div className="flex flex-wrap items-center gap-2">
+          {timerVisible ? (
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                isOver35Min
+                  ? 'border-[#D97706]/40 bg-[#D97706]/5 text-[#D97706]'
+                  : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#152B47]'
+              }`}
+              title="Cronómetro opcional de sesión (no bloquea la actividad al cumplir 35 minutos)"
+            >
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="font-mono tabular-nums">{formatTimerClock(timerSeconds)}</span>
+              <span className="text-[11px] font-normal text-[#64748B]">/ 35:00</span>
+              <button
+                type="button"
+                onClick={onToggleTimer}
+                aria-label={timerRunning ? 'Pausar cronómetro' : 'Reanudar cronómetro'}
+                className="rounded px-1.5 py-0.5 bg-white border border-[#CBD5E1] hover:bg-[#EFF4F9] text-[#152B47] cursor-pointer"
+              >
+                {timerRunning ? (
+                  <Pause className="h-3 w-3" aria-hidden="true" />
+                ) : (
+                  <Play className="h-3 w-3" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={onToggleTimerVisibility}
+                aria-label="Ocultar cronómetro"
+                title="Ocultar cronómetro"
+                className="rounded p-0.5 text-[#64748B] hover:text-[#152B47] cursor-pointer"
+              >
+                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={onToggleTimer}
-              aria-label={timerRunning ? 'Pausar cronómetro' : 'Reanudar cronómetro'}
-              className="rounded px-1.5 py-0.5 bg-white border border-[#CBD5E1] hover:bg-[#EFF4F9] text-[#152B47]"
+              onClick={onToggleTimerVisibility}
+              className="btn-secondary py-1.5 px-2.5 text-xs"
             >
-              {timerRunning ? (
-                <Pause className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Play className="h-3 w-3" aria-hidden="true" />
-              )}
+              <Eye className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+              Mostrar reloj
             </button>
-          </div>
+          )}
 
           <span className="text-xs font-medium text-[#64748B]">{saveStatusMessage}</span>
 
@@ -133,6 +163,7 @@ export const Lab01WizardHeader: React.FC<Lab01WizardHeaderProps> = ({
         <nav aria-label="Etapas del Laboratorio 01" className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 pt-1">
           {LAB01_STAGES.map((stage) => {
             const active = currentStage === stage.stageNumber;
+            const isComplete = stageCompletion[stage.stageNumber];
             return (
               <button
                 key={stage.stageNumber}
@@ -141,11 +172,21 @@ export const Lab01WizardHeader: React.FC<Lab01WizardHeaderProps> = ({
                 className={`rounded-md border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
                   active
                     ? 'border-[#152B47] bg-[#152B47] text-white font-semibold'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#172B4D] hover:border-[#28649B]/50 hover:bg-[#DCEAF5]/30'
+                    : isComplete
+                      ? 'border-[#16835F]/35 bg-[#16835F]/5 text-[#152B47] hover:bg-[#16835F]/10'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#172B4D] hover:border-[#28649B]/50 hover:bg-[#DCEAF5]/30'
                 }`}
               >
-                <span className={`block text-[10px] ${active ? 'text-[#DCEAF5]' : 'text-[#64748B]'}`}>
-                  Etapa 0{stage.stageNumber}
+                <span className="flex items-center justify-between gap-1">
+                  <span className={`text-[10px] ${active ? 'text-[#DCEAF5]' : 'text-[#64748B]'}`}>
+                    Etapa 0{stage.stageNumber}
+                  </span>
+                  {isComplete && (
+                    <CheckCircle2
+                      className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#259D9B]' : 'text-[#16835F]'}`}
+                      aria-label="Etapa completa"
+                    />
+                  )}
                 </span>
                 <span className="truncate block">{stage.shortName}</span>
               </button>
@@ -157,7 +198,9 @@ export const Lab01WizardHeader: React.FC<Lab01WizardHeaderProps> = ({
             className={`rounded-md border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
               currentStage === 7
                 ? 'border-[#152B47] bg-[#152B47] text-white font-semibold'
-                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#172B4D] hover:border-[#28649B]/50 hover:bg-[#DCEAF5]/30'
+                : allStagesComplete
+                  ? 'border-[#28649B]/40 bg-[#DCEAF5]/40 text-[#152B47] hover:bg-[#DCEAF5]/70'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#172B4D] hover:border-[#28649B]/50 hover:bg-[#DCEAF5]/30'
             }`}
           >
             <span className={`block text-[10px] ${currentStage === 7 ? 'text-[#DCEAF5]' : 'text-[#64748B]'}`}>

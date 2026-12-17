@@ -17,6 +17,15 @@ import { RuleFeedbackBox } from '../common/RuleFeedbackBox';
 
 const SCALE_1_5: RatingValue[] = [1, 2, 3, 4, 5];
 
+const CLASSIFICATION_BUTTONS: Array<{
+  value: Exclude<TrendClassification, null>;
+  label: string;
+}> = [
+  { value: 'oportunidad', label: 'Oportunidad' },
+  { value: 'amenaza', label: 'Amenaza' },
+  { value: 'ambas', label: 'Ambas' },
+];
+
 function getExposureBadgeClass(level: string | null) {
   switch (level) {
     case 'Muy alta':
@@ -77,7 +86,6 @@ export const Stage03Trends: React.FC = () => {
     level: item.exposureLevel ?? 'Pendiente',
   }));
 
-  // Matriz 5x5 agrupando tendencias por (probability, impact)
   const matrixBuckets = new Map<string, string[]>();
   calculated.items.forEach((item) => {
     if (item.impact !== null && item.probability !== null) {
@@ -87,6 +95,10 @@ export const Stage03Trends: React.FC = () => {
       matrixBuckets.set(key, existing);
     }
   });
+
+  const completedTrendsCount = calculated.items.filter(
+    (t) => t.impact !== null && t.probability !== null && t.classification !== null
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -110,11 +122,16 @@ export const Stage03Trends: React.FC = () => {
         </p>
       </CollapsibleExample>
 
-      {/* Captura de las 6 tendencias */}
+      {/* Captura ágil en un clic de las 6 tendencias */}
       <section id="trends-table" className="executive-card p-6 space-y-4">
-        <h2 className="text-lg font-bold text-[#152B47]">
-          Evaluación de las seis tendencias del entorno (24 meses)
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-[#152B47]">
+            Evaluación de las seis tendencias del entorno (24 meses)
+          </h2>
+          <span className="rounded-full bg-[#DCEAF5] px-3 py-1 text-xs font-bold text-[#152B47]">
+            {completedTrendsCount} de 6 evaluadas
+          </span>
+        </div>
 
         <div className="space-y-4">
           {calculated.items.map((trend, index) => (
@@ -141,81 +158,86 @@ export const Stage03Trends: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div>
-                  <label
-                    htmlFor={`impact-${trend.id}`}
-                    className="block text-xs font-semibold text-[#152B47] mb-1"
-                  >
-                    Impacto (1 a 5) <span className="text-[#C24141]">*</span>
-                  </label>
-                  <select
-                    id={`impact-${trend.id}`}
-                    className="input-field text-sm"
-                    value={trend.impact ?? ''}
-                    onChange={(e) =>
-                      updateTrend(trend.id, {
-                        impact: e.target.value ? (Number(e.target.value) as RatingValue) : null,
-                      })
-                    }
-                  >
-                    <option value="">Seleccionar...</option>
-                    {SCALE_1_5.map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
+                  <span className="block text-xs font-semibold text-[#152B47] mb-1.5">
+                    Impacto (1 bajo – 5 muy alto) <span className="text-[#C24141]">*</span>
+                  </span>
+                  <div className="grid grid-cols-5 gap-1.5" role="group" aria-label={`Impacto de ${trend.name}`}>
+                    {SCALE_1_5.map((n) => {
+                      const active = trend.impact === n;
+                      return (
+                        <button
+                          key={`imp-${trend.id}-${n}`}
+                          type="button"
+                          data-testid={`impact-${trend.id}-${n}`}
+                          aria-pressed={active}
+                          onClick={() => updateTrend(trend.id, { impact: n })}
+                          className={`rounded-md border py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                            active
+                              ? 'border-[#152B47] bg-[#152B47] text-white'
+                              : 'border-[#CBD5E1] bg-white text-[#172B4D] hover:border-[#28649B] hover:bg-[#DCEAF5]/40'
+                          }`}
+                        >
+                          {n}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`prob-${trend.id}`}
-                    className="block text-xs font-semibold text-[#152B47] mb-1"
-                  >
-                    Probabilidad (1 a 5) <span className="text-[#C24141]">*</span>
-                  </label>
-                  <select
-                    id={`prob-${trend.id}`}
-                    className="input-field text-sm"
-                    value={trend.probability ?? ''}
-                    onChange={(e) =>
-                      updateTrend(trend.id, {
-                        probability: e.target.value ? (Number(e.target.value) as RatingValue) : null,
-                      })
-                    }
-                  >
-                    <option value="">Seleccionar...</option>
-                    {SCALE_1_5.map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
+                  <span className="block text-xs font-semibold text-[#152B47] mb-1.5">
+                    Probabilidad (1 baja – 5 muy alta) <span className="text-[#C24141]">*</span>
+                  </span>
+                  <div className="grid grid-cols-5 gap-1.5" role="group" aria-label={`Probabilidad de ${trend.name}`}>
+                    {SCALE_1_5.map((n) => {
+                      const active = trend.probability === n;
+                      return (
+                        <button
+                          key={`prob-${trend.id}-${n}`}
+                          type="button"
+                          data-testid={`prob-${trend.id}-${n}`}
+                          aria-pressed={active}
+                          onClick={() => updateTrend(trend.id, { probability: n })}
+                          className={`rounded-md border py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                            active
+                              ? 'border-[#28649B] bg-[#28649B] text-white'
+                              : 'border-[#CBD5E1] bg-white text-[#172B4D] hover:border-[#28649B] hover:bg-[#DCEAF5]/40'
+                          }`}
+                        >
+                          {n}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`class-${trend.id}`}
-                    className="block text-xs font-semibold text-[#152B47] mb-1"
-                  >
+                  <span className="block text-xs font-semibold text-[#152B47] mb-1.5">
                     Clasificación <span className="text-[#C24141]">*</span>
-                  </label>
-                  <select
-                    id={`class-${trend.id}`}
-                    className="input-field text-sm"
-                    value={trend.classification ?? ''}
-                    onChange={(e) =>
-                      updateTrend(trend.id, {
-                        classification: (e.target.value || null) as TrendClassification,
-                      })
-                    }
-                  >
-                    <option value="">Seleccionar...</option>
-                    <option value="oportunidad">Oportunidad</option>
-                    <option value="amenaza">Amenaza</option>
-                    <option value="ambas">Ambas (oportunidad y amenaza)</option>
-                  </select>
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={`Clasificación de ${trend.name}`}>
+                    {CLASSIFICATION_BUTTONS.map((btn) => {
+                      const active = trend.classification === btn.value;
+                      return (
+                        <button
+                          key={`cls-${trend.id}-${btn.value}`}
+                          type="button"
+                          data-testid={`class-${trend.id}-${btn.value}`}
+                          aria-pressed={active}
+                          onClick={() => updateTrend(trend.id, { classification: btn.value })}
+                          className={`rounded-md border py-1.5 px-1 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'border-[#152B47] bg-[#152B47] text-white'
+                              : 'border-[#CBD5E1] bg-white text-[#172B4D] hover:border-[#28649B] hover:bg-[#DCEAF5]/40'
+                          }`}
+                        >
+                          {btn.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -372,9 +394,7 @@ export const Stage03Trends: React.FC = () => {
 
       {/* Selección de principal amenaza, principal oportunidad y explicación */}
       <section className="executive-card p-6 space-y-5">
-        <h2 className="text-lg font-bold text-[#152B47]">
-          Síntesis estratégica del entorno
-        </h2>
+        <h2 className="text-lg font-bold text-[#152B47]">Síntesis estratégica del entorno</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
@@ -383,7 +403,7 @@ export const Stage03Trends: React.FC = () => {
             </label>
             {calculated.topThreatIds.length > 0 && (
               <p className="text-xs text-[#64748B] mb-1.5">
-                Mayor exposición como amenaza ({calculated.maxThreatExposure} pts):{' '}
+                Mayor exposición ({calculated.maxThreatExposure} pts):{' '}
                 <strong>
                   {calculated.items
                     .filter((t) => calculated.topThreatIds.includes(t.id))
@@ -407,11 +427,15 @@ export const Stage03Trends: React.FC = () => {
               }
             >
               <option value="">Seleccionar principal amenaza...</option>
-              {threatCandidates.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.exposure !== null ? `${t.exposure} pts` : 'sin puntaje'})
-                </option>
-              ))}
+              {threatCandidates.map((t) => {
+                const isTop = calculated.topThreatIds.includes(t.id);
+                return (
+                  <option key={t.id} value={t.id}>
+                    {t.name} ({t.exposure !== null ? `${t.exposure} pts` : 'sin puntaje'})
+                    {isTop ? ' — Máxima exposición' : ''}
+                  </option>
+                );
+              })}
               {threatCandidates.length === 0 && (
                 <option value="NONE">
                   No se identificaron amenazas (todas fueron clasificadas como oportunidad)
@@ -429,7 +453,7 @@ export const Stage03Trends: React.FC = () => {
             </label>
             {calculated.topOpportunityIds.length > 0 && (
               <p className="text-xs text-[#64748B] mb-1.5">
-                Mayor exposición como oportunidad ({calculated.maxOpportunityExposure} pts):{' '}
+                Mayor exposición ({calculated.maxOpportunityExposure} pts):{' '}
                 <strong>
                   {calculated.items
                     .filter((t) => calculated.topOpportunityIds.includes(t.id))
@@ -453,11 +477,15 @@ export const Stage03Trends: React.FC = () => {
               }
             >
               <option value="">Seleccionar principal oportunidad...</option>
-              {opportunityCandidates.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.exposure !== null ? `${t.exposure} pts` : 'sin puntaje'})
-                </option>
-              ))}
+              {opportunityCandidates.map((t) => {
+                const isTop = calculated.topOpportunityIds.includes(t.id);
+                return (
+                  <option key={t.id} value={t.id}>
+                    {t.name} ({t.exposure !== null ? `${t.exposure} pts` : 'sin puntaje'})
+                    {isTop ? ' — Máxima exposición' : ''}
+                  </option>
+                );
+              })}
               {opportunityCandidates.length === 0 && (
                 <option value="NONE">
                   No se identificaron oportunidades (todas fueron clasificadas como amenaza)

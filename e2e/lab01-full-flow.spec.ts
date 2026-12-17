@@ -128,9 +128,9 @@ test.describe('Kino Consulting Lab — Flujo completo y verificación E2E', () =
       ['nuevo_consumidor', '5', '4', 'amenaza'],
     ] as const;
     for (const [id, imp, prob, cls] of trendIds) {
-      await page.selectOption(`#impact-${id}`, imp);
-      await page.selectOption(`#prob-${id}`, prob);
-      await page.selectOption(`#class-${id}`, cls);
+      await page.getByTestId(`impact-${id}-${imp}`).click();
+      await page.getByTestId(`prob-${id}-${prob}`).click();
+      await page.getByTestId(`class-${id}-${cls}`).click();
     }
 
     await expect(page.getByTestId('trend-exposure-ia_automatizacion')).toContainText('20 (Muy alta)');

@@ -218,12 +218,12 @@ interface PdfExposureBarChartProps {
 }
 
 export const PdfExposureBarChart: React.FC<PdfExposureBarChartProps> = ({ trends }) => {
-  const width = 520;
-  const rowH = 15;
-  const padTop = 6;
-  const padBottom = 13;
-  const labelW = 195;
-  const barAreaW = 275;
+  const width = 240;
+  const rowH = 14.5;
+  const padTop = 5;
+  const padBottom = 12;
+  const labelW = 92;
+  const barAreaW = 102;
   const height = padTop + trends.length * rowH + padBottom;
 
   return (
@@ -239,12 +239,12 @@ export const PdfExposureBarChart: React.FC<PdfExposureBarChartProps> = ({ trends
               x2={x}
               y2={padTop + trends.length * rowH}
               stroke="#E2E8F0"
-              strokeWidth={0.7}
+              strokeWidth={0.6}
             />
             <SvgText
               x={x - 3}
               y={padTop + trends.length * rowH + 9}
-              style={{ fontSize: 6.8, fill: '#64748B' }}
+              style={{ fontSize: 6.2, fill: '#64748B' }}
             >
               {String(tick)}
             </SvgText>
@@ -258,27 +258,27 @@ export const PdfExposureBarChart: React.FC<PdfExposureBarChartProps> = ({ trends
         const barW = (exp / 25) * barAreaW;
         const color =
           exp >= 16 ? '#C24141' : exp >= 11 ? '#D97706' : exp >= 6 ? '#28649B' : '#16835F';
-        const shortLabel = t.name.length > 34 ? `${t.name.slice(0, 32)}…` : t.name;
+        const shortLabel = t.name.length > 20 ? `${t.name.slice(0, 18)}…` : t.name;
 
         return (
           <G key={t.id}>
-            <SvgText x={0} y={y + 10} style={{ fontSize: 7.2, fill: '#172B4D' }}>
+            <SvgText x={0} y={y + 9.5} style={{ fontSize: 6.5, fill: '#172B4D' }}>
               {shortLabel}
             </SvgText>
             <Rect
               x={labelW}
-              y={y + 3}
+              y={y + 2.5}
               width={Math.max(barW, 1)}
-              height={9}
-              rx={2}
+              height={8.5}
+              rx={1.5}
               fill={color}
             />
             <SvgText
-              x={labelW + barW + 6}
-              y={y + 10}
-              style={{ fontSize: 7.2, fill: '#152B47', fontWeight: 700 }}
+              x={labelW + barW + 4}
+              y={y + 9.5}
+              style={{ fontSize: 6.5, fill: '#152B47', fontWeight: 700 }}
             >
-              {t.exposure !== null ? `${t.exposure} (${t.exposureLevel})` : 'Pendiente'}
+              {t.exposure !== null ? `${t.exposure} (${t.exposureLevel})` : 'Pend.'}
             </SvgText>
           </G>
         );
@@ -293,9 +293,9 @@ interface PdfPrioritizationChartProps {
 
 export const PdfPrioritizationChart: React.FC<PdfPrioritizationChartProps> = ({ rows }) => {
   const width = 520;
-  const rowH = 16;
-  const padTop = 5;
-  const padBottom = 12;
+  const rowH = 12.5;
+  const padTop = 3;
+  const padBottom = 10;
   const labelW = 210;
   const barAreaW = 250;
   const height = padTop + rows.length * rowH + padBottom;
@@ -316,8 +316,8 @@ export const PdfPrioritizationChart: React.FC<PdfPrioritizationChartProps> = ({ 
             />
             <SvgText
               x={x - 2}
-              y={padTop + rows.length * rowH + 9}
-              style={{ fontSize: 6.8, fill: '#64748B' }}
+              y={padTop + rows.length * rowH + 8.5}
+              style={{ fontSize: 6.5, fill: '#64748B' }}
             >
               {String(tick)}
             </SvgText>
@@ -330,18 +330,18 @@ export const PdfPrioritizationChart: React.FC<PdfPrioritizationChartProps> = ({ 
         const y = padTop + idx * rowH;
         const barW = (score / 5) * barAreaW;
         const color = r.isRecommended ? '#16835F' : '#28649B';
-        const shortName = r.problemName.length > 36 ? `${r.problemName.slice(0, 34)}…` : r.problemName;
+        const shortName = r.problemName.length > 38 ? `${r.problemName.slice(0, 36)}…` : r.problemName;
 
         return (
           <G key={r.problemId}>
-            <SvgText x={0} y={y + 10.5} style={{ fontSize: 7.2, fill: '#152B47', fontWeight: 600 }}>
+            <SvgText x={0} y={y + 9.5} style={{ fontSize: 7, fill: '#152B47', fontWeight: 600 }}>
               {shortName}
             </SvgText>
-            <Rect x={labelW} y={y + 3} width={Math.max(barW, 1)} height={9.5} rx={2} fill={color} />
+            <Rect x={labelW} y={y + 2.5} width={Math.max(barW, 1)} height={8.5} rx={2} fill={color} />
             <SvgText
               x={labelW + barW + 6}
-              y={y + 10.5}
-              style={{ fontSize: 7.2, fill: '#152B47', fontWeight: 700 }}
+              y={y + 9.5}
+              style={{ fontSize: 7, fill: '#152B47', fontWeight: 700 }}
             >
               {r.weightedScore !== null ? `${r.weightedScore.toFixed(2)}` : '—'}
             </SvgText>
