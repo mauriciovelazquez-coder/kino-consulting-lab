@@ -2,59 +2,52 @@
 
 ## 1. Principios de Arquitectura
 
-1. **Frontend estático 100% local-first**: Sin backend, sin bases de datos remotas, sin APIs de pago, sin servicios de IA y sin telemetría de terceros.
-2. **Separación de dominio puro y UI**: Todas las fórmulas de cálculo, reglas de retroalimentación, validaciones Zod y migraciones residen en `src/domain/`, desacopladas de React.
-3. **Compatibilidad con GitHub Pages**:
-   - `base: '/kino-consulting-lab/'` en `vite.config.ts`.
-   - `HashRouter` en `src/App.tsx` para soportar recargas directas en cualquier ruta sin errores 404.
-   - Copia de `dist/index.html` a `dist/404.html` durante `npm run build`.
-4. **Tipografías e identidad 100% locales**: `@fontsource/barlow` y `@fontsource/source-sans-3` para la interfaz web y archivos `.ttf` estáticos OFL en `src/assets/fonts/` para `@react-pdf/renderer`.
+1. **Frontend estático Local-First con sincronización opcional en Google Drive**: La aplicación publicada en GitHub Pages funciona al 100% sin conexión mediante IndexedDB y, cuando el usuario acepta el aviso académico e inicia sesión con Google Identity Services, sincroniza expedientes, reportes PDF y métricas docentes hacia un servicio autenticado en Google Apps Script sin costos de infraestructura ni exposición de secretos OAuth.
+2. **Validación de identidad y permisos en el servidor**:
+   - El frontend obtiene un `id_token` firmado por Google y envía peticiones `POST` simples (`Content-Type: text/plain;charset=utf-8`) compatibles con CORS en GitHub Pages.
+   - El backend (`backend/apps-script/`) verifica el `id_token` contra `https://oauth2.googleapis.com/tokeninfo`, emite un token temporal firmado con HMAC-SHA256 exclusivo del servidor, mantiene privada la carpeta principal del profesor (`1ExYATR-MybhCNd_YtYQW0fDIP_AMMLsf`), restringe el rol `PROFESOR` exclusivamente a `mauriciovelazquez@espacio3i.com` y aísla a cada estudiante por su identificador inmutable `sub`.
+3. **Separación de dominio puro y UI**: Todas las fórmulas de cálculo, reglas de retroalimentación, validaciones Zod y migraciones residen en `src/domain/`, desacopladas de React.
+4. **Compatibilidad con GitHub Pages y Google Classroom**:
+   - `base: '/kino-consulting-lab/'` en `vite.config.ts`, `HashRouter` en `src/App.tsx` y `dist/404.html`.
+   - Operación completamente independiente de Google Classroom y de su script administrativo existente.
 
-## 2. Diagrama de Flujo de Datos
+## 2. Diagrama de Flujo de Datos (Tres Niveles)
 
 ```mermaid
 flowchart LR
-  UI["Componentes React (Etapas 01-06 / Páginas)"] --> Context["DossierContext (Auto-guardado 300ms)"]
-  Context --> Domain["src/domain/calculations.ts & feedback.ts"]
-  Domain --> Context
-  Context --> Dexie["IndexedDB vía Dexie.js (primary | demo)"]
-  Context --> Export["Exportador JSON (Expediente_Consultoria_*.json)"]
-  Export --> Import["Importador + Zod + migrations.ts"]
-  Import --> Context
-  Context --> PDF["@react-pdf/renderer + SVG Vectorial"]
+  UI["React UI (Lab 01 / Panel Docente)"] --> Context["DossierContext (3 Niveles)"]
+  Context --> Domain["src/domain/calculations.ts & Zod"]
+  Context --> L1["Nivel 1: IndexedDB (Dexie primary | demo)"]
+  Context --> L3["Nivel 3: Exportación / Importación JSON + PDF"]
+  Context --> Client["Nivel 2: googleCloudClient.ts (POST text/plain)"]
+  Client --> GAS["Google Apps Script (Kino Consulting Lab - Backend)"]
+  GAS --> Auth["Verificación Google OIDC + HMAC + Autorizaciones"]
+  GAS --> Drive["Carpeta privada Drive: Expedientes / PDF / Historial"]
+  GAS --> Sheets["Google Sheets: Seguimiento académico (5 pestañas)"]
 ```
 
 ## 3. Estructura de Módulos
 
-- `src/config/`: Configuración académica editable (`course.ts`, `labs.ts`, `rubric.ts`, `glossary.ts`).
-- `src/types/dossier.ts`: Contratos TypeScript estrictos del expediente y estados calculados.
-- `src/domain/`:
-  - `calculations.ts`: Funciones puras deterministas (conteo de palabras, promedios sin redondeo previo, clasificación de cuadrantes en `3.5`, exposición `Impacto × Probabilidad`, priorización ponderada `30/25/15/15/15` con manejo de empates, cálculo de brechas evitando división entre cero y validación integral).
-  - `feedback.ts`: Motor de retroalimentación formativa basada en reglas por etapa.
-  - `schemas.ts` & `migrations.ts`: Validación estricta con Zod v4 y migración progresiva por `schemaVersion`.
-  - `demoData.ts`: Expediente ficticio completo aislado del expediente real.
-- `src/db/`: `database.ts` (tablas `dossiers` y `settings`) y `DossierContext.tsx`.
+- `backend/apps-script/`: Proyecto independiente **Kino Consulting Lab - Backend** (`appsscript.json`, `Código.gs`, `Config.gs`, `Auth.gs`, `Storage.gs`, `Recovery.gs`, `Tracking.gs`).
+- `public/google-config.json` y `src/config/google.ts`: Configuración pública en tiempo de ejecución (`googleClientId` y `appsScriptUrl`, sin secretos).
+- `src/services/`:
+  - `googleIdentity.ts`: Carga bajo demanda de Google Identity Services para preservar operación 100% offline sin errores de consola.
+  - `googleCloudClient.ts`: Cliente HTTP libre de preflight CORS, huella determinista de deduplicación y codificación Base64 por bloques para PDFs.
+- `src/types/`: `dossier.ts` (dominio académico) y `cloud.ts` (contratos de autenticación, conflictos y Panel Docente).
+- `src/domain/`: `calculations.ts`, `feedback.ts`, `schemas.ts`, `migrations.ts` y `demoData.ts`.
+- `src/db/`: `database.ts` (tablas `dossiers` y `settings` con respaldos automáticos de conflictos) y `DossierContext.tsx`.
 - `src/pdf/`: `registerFonts.ts`, `PdfCharts.tsx` (`<Svg>` vectorial puro) y `Lab01ReportDocument.tsx`.
-- `src/components/` & `src/pages/`: Vistas responsivas y accesibles.
+- `src/pages/TeacherDashboardPage.tsx`: Panel Docente protegido por rol de servidor.
 
-## 4. Modelo de Datos y Compatibilidad Retroactiva
+## 4. Protección en Google Sheets y Prevención de Duplicados
 
-Cada expediente almacenado en IndexedDB (`KinoConsultingLabDB`) o exportado como JSON sigue la estructura `DossierRecord` con `schemaVersion: 1`:
-
-- `id`: `'primary'` (expediente real) o `'demo'` (modo demostración).
-- `organizationProfile`: 12 campos organizacionales compartidos entre los siete laboratorios.
-- `labs.lab01`: datos de entrada por etapa + bloque `calculated` derivado.
-- `labs.additionalLabs`: diccionario extensible (`Record<string, unknown>`) reservado para los laboratorios 02 al 07.
-
-Al importar un archivo JSON, `parseAndMigrateImportedJson()` valida el esquema con Zod, aplica migraciones incrementales si procede y ejecuta `recalculateDossier()` para reconstruir los valores derivados únicamente desde las respuestas puras del estudiante.
+- Todas las operaciones de escritura en Apps Script se ejecutan bajo `LockService.getScriptLock()`.
+- Las carpetas de estudiantes se indexan por `googleSub` en `Base de datos de laboratorios/indice_estudiantes.json`, actualizando `Expediente de consultoría.json` y `Laboratorio 01.pdf` sobre su mismo ID de archivo en Drive y resguardando hitos en `Historial de versiones`.
+- En `Seguimiento académico - Kino Consulting Lab`, las filas se actualizan por clave única (`ID del estudiante` y clave compuesta por laboratorio/indicador) y todo campo textual pasa por `sanitizeSheetText_()` para neutralizar prefijos `=`, `+`, `-`, `@` contra inyección accidental de fórmulas.
 
 ## 5. Identidad Visual
 
-- **Azul marino principal**: `#152B47`
-- **Azul institucional**: `#28649B`
-- **Azul claro**: `#DCEAF5`
-- **Turquesa**: `#259D9B`
-- **Fondo general**: `#F5F7FA`
-- **Texto principal / secundario**: `#172B4D` / `#64748B`
+- **Azul marino principal**: `#152B47` · **Azul institucional**: `#28649B` · **Azul claro**: `#DCEAF5` · **Turquesa**: `#259D9B`
+- **Fondo general**: `#F5F7FA` · **Texto**: `#172B4D` / `#64748B`
 - **Estados semánticos**: Éxito `#16835F`, Advertencia `#D97706`, Alerta `#C24141`
-- **Tipografías**: `Barlow` (encabezados) y `Source Sans 3` (cuerpo).
+- **Tipografías locales**: `Barlow` y `Source Sans 3`.

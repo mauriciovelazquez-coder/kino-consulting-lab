@@ -11,6 +11,8 @@ import { IndicatorsPage } from './pages/IndicatorsPage';
 import { EvidencesPage } from './pages/EvidencesPage';
 import { DossierPage } from './pages/DossierPage';
 import { HelpPage } from './pages/HelpPage';
+import { AccessPage } from './pages/AccessPage';
+import { TeacherDashboardPage } from './pages/TeacherDashboardPage';
 
 const AppRoutes: React.FC = () => {
   const { isLoading } = useDossier();
@@ -20,7 +22,7 @@ const AppRoutes: React.FC = () => {
       <div className="min-h-screen flex items-center justify-center bg-[#F5F7FA] text-[#152B47]">
         <div className="text-center space-y-2">
           <p className="font-display text-lg font-bold">Kino Consulting Lab</p>
-          <p className="text-sm text-[#64748B]">Cargando expediente local...</p>
+          <p className="text-sm text-[#64748B]">Cargando expediente...</p>
         </div>
       </div>
     );
@@ -30,6 +32,8 @@ const AppRoutes: React.FC = () => {
     <AppShell>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/acceso" element={<AccessPage />} />
+        <Route path="/panel-docente" element={<TeacherDashboardPage />} />
         <Route path="/mi-organizacion" element={<OrganizationPage />} />
         <Route path="/laboratorios" element={<LaboratoriesPage />} />
         <Route path="/laboratorios/lab-01" element={<Lab01Page />} />

@@ -38,3 +38,9 @@ pnpm-debug.log*
 !.env.example
 *.pem
 *.key
+.clasp.json
+
+# Never commit student academic dossiers or generated student PDF reports
+Expedientes/
+Expediente_Consultoria_*.json
+Laboratorio_0*_*.pdf

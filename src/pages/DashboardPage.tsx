@@ -5,7 +5,10 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  Cloud,
   FileText,
+  GraduationCap,
+  HardDrive,
   Lock,
   PlayCircle,
   Sparkles,
@@ -42,7 +45,15 @@ function getLabStatusBadge(status: LabStatus) {
 }
 
 export const DashboardPage: React.FC = () => {
-  const { dossier, isDemoMode, switchMode } = useDossier();
+  const {
+    dossier,
+    isDemoMode,
+    switchMode,
+    authSession,
+    isProfessor,
+    lastCloudSyncedAt,
+    openAccessModal,
+  } = useDossier();
   const lab01 = dossier.labs.lab01;
   const completedCount = dossier.completedLabIds.length;
   const pendingCount = LABS_CONFIG.length - completedCount;
@@ -84,6 +95,12 @@ export const DashboardPage: React.FC = () => {
               <PlayCircle className="h-4 w-4" aria-hidden="true" />
               CONTINUAR MI LABORATORIO
             </Link>
+            {isProfessor && (
+              <Link to="/panel-docente" className="btn-accent px-4 py-3 text-sm">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                PANEL DOCENTE
+              </Link>
+            )}
             {!isDemoMode && (
               <button
                 type="button"
@@ -96,6 +113,72 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
         </div>
+      </section>
+
+      {/* Barra de sincronización con Google Drive / Modo Local */}
+      <section className="executive-card p-5 bg-white">
+        {authSession ? (
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <Cloud className="h-5 w-5 text-[#16835F] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="text-xs sm:text-sm">
+                <p className="font-bold text-[#152B47]">
+                  Sesión conectada con Google ({authSession.user.role}): {authSession.user.name}
+                </p>
+                <p className="text-[#64748B]">
+                  {isDemoMode
+                    ? 'Modo demostración activo: las pruebas ficticias no se envían a Google Drive.'
+                    : authSession.authorized
+                      ? `Sincronización automática activa con Google Drive${
+                          lastCloudSyncedAt
+                            ? ` · Última confirmación: ${formatDateTimeEsMx(lastCloudSyncedAt)}`
+                            : ''
+                        }.`
+                      : 'Cuenta registrada en espera de autorización del profesor; tus avances continúan guardándose localmente.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {isProfessor && (
+                <Link to="/panel-docente" className="btn-primary text-xs py-2 px-3.5">
+                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                  Abrir Panel Docente
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={openAccessModal}
+                className="btn-secondary text-xs py-2 px-3"
+              >
+                Cuenta y sincronización
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <HardDrive className="h-5 w-5 text-[#28649B] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="text-xs sm:text-sm space-y-0.5">
+                <p className="font-bold text-[#152B47]">
+                  Trabajando en modo local (IndexedDB activo)
+                </p>
+                <p className="text-[#64748B]">
+                  Puedes resolver el laboratorio sin conexión o iniciar sesión con Google para sincronizar automáticamente tus avances, recuperarlos en otra computadora y enviar tu PDF al profesor.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={openAccessModal}
+                className="btn-primary text-xs py-2.5 px-4 font-bold"
+              >
+                <Cloud className="h-4 w-4" aria-hidden="true" />
+                CONTINUAR CON GOOGLE
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Resumen del expediente y métricas */}

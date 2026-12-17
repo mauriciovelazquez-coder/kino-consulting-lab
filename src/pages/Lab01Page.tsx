@@ -13,7 +13,15 @@ import { Lab01SummaryEvidence } from '../components/lab01/Lab01SummaryEvidence';
 import { GlossaryDrawer } from '../components/common/GlossaryDrawer';
 
 export const Lab01Page: React.FC = () => {
-  const { dossier, updateLab01, flushSave, saveStatusMessage } = useDossier();
+  const {
+    dossier,
+    updateLab01,
+    flushSave,
+    syncCloudNow,
+    authSession,
+    isDemoMode,
+    saveStatusMessage,
+  } = useDossier();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -55,6 +63,30 @@ export const Lab01Page: React.FC = () => {
     return () => window.clearInterval(interval);
   }, [timerRunning, lab01.currentStage]);
 
+  const stageCompletion = {
+    1: checklist.stage01Complete,
+    2: checklist.stage02Complete,
+    3: checklist.stage03Complete,
+    4: checklist.stage04Complete,
+    5: checklist.stage05Complete,
+    6: checklist.stage06Complete,
+  } as const;
+
+  // Sincronizar automáticamente con Google Drive al completar cualquier etapa
+  const prevStageCompletionRef = useRef(stageCompletion);
+  useEffect(() => {
+    const prev = prevStageCompletionRef.current;
+    const newlyCompleted = (
+      [1, 2, 3, 4, 5, 6] as Array<1 | 2 | 3 | 4 | 5 | 6>
+    ).some((s) => !prev[s] && stageCompletion[s]);
+
+    prevStageCompletionRef.current = stageCompletion;
+
+    if (newlyCompleted && authSession?.authorized && !isDemoMode) {
+      void syncCloudNow('stage_complete');
+    }
+  }, [authSession?.authorized, isDemoMode, stageCompletion, syncCloudNow]);
+
   const syncTimerToDossier = (seconds: number) => {
     if (seconds !== lab01.timerSecondsElapsed) {
       updateLab01((prev) => ({
@@ -73,6 +105,7 @@ export const Lab01Page: React.FC = () => {
   };
 
   const goToStage = (stage: 1 | 2 | 3 | 4 | 5 | 6 | 7, focusFieldId?: string) => {
+    const previousStage = lab01.currentStage;
     updateLab01((prev) => ({
       ...prev,
       currentStage: stage,
@@ -80,6 +113,16 @@ export const Lab01Page: React.FC = () => {
     }));
     setSearchParams({ stage: String(stage) });
     scrollToTop();
+
+    // Sincronizar al avanzar desde una etapa completada
+    if (
+      previousStage !== 7 &&
+      stageCompletion[previousStage] &&
+      authSession?.authorized &&
+      !isDemoMode
+    ) {
+      void syncCloudNow('stage_complete');
+    }
 
     if (focusFieldId) {
       window.setTimeout(() => {
@@ -106,17 +149,11 @@ export const Lab01Page: React.FC = () => {
   const handleSaveAndExit = async () => {
     syncTimerToDossier(displaySecondsRef.current);
     await flushSave();
+    if (authSession?.authorized && !isDemoMode) {
+      await syncCloudNow('save_and_exit');
+    }
     navigate('/laboratorios');
   };
-
-  const stageCompletion = {
-    1: checklist.stage01Complete,
-    2: checklist.stage02Complete,
-    3: checklist.stage03Complete,
-    4: checklist.stage04Complete,
-    5: checklist.stage05Complete,
-    6: checklist.stage06Complete,
-  } as const;
 
   return (
     <div className="space-y-6">

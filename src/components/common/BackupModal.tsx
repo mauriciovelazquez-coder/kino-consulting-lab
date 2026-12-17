@@ -43,8 +43,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({ open, onClose }) => {
           <div className="rounded-lg border border-[#DCEAF5] bg-[#DCEAF5]/40 p-3.5 flex items-start gap-2.5">
             <ShieldCheck className="h-4 w-4 text-[#28649B] mt-0.5 shrink-0" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-[#152B47]">
-              Tus respuestas se guardan únicamente en el almacenamiento local de este navegador (IndexedDB).
-              El almacenamiento local no equivale a un respaldo en la nube; descarga periódicamente tu archivo JSON.
+              Tus respuestas se guardan de inmediato en este navegador (Nivel 1: IndexedDB). Si iniciaste sesión con Google y aceptaste el aviso académico, también se sincronizan con la carpeta privada del profesor en Google Drive (Nivel 2). Conserva además una copia manual JSON (Nivel 3) por seguridad.
             </p>
           </div>
 

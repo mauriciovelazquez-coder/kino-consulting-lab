@@ -69,7 +69,7 @@ export const DossierPage: React.FC = () => {
           Mi expediente digital y Privacidad
         </h1>
         <p className="text-sm text-[#64748B]">
-          Administra el almacenamiento local en IndexedDB, respaldos JSON, modo demostración y privacidad de tus datos.
+          Administra el almacenamiento en tres niveles (IndexedDB local, sincronización opcional con Google Drive y respaldos JSON), modo demostración y privacidad académica.
         </p>
       </header>
 
@@ -214,10 +214,18 @@ export const DossierPage: React.FC = () => {
           Privacidad y resguardo de la información
         </h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#172B4D]">
-          <li>Tus respuestas permanecen exclusivamente en el almacenamiento local (IndexedDB) de este dispositivo.</li>
-          <li>La plataforma no envía datos a servidores externos ni utiliza herramientas de seguimiento, analítica de terceros o telemetría.</li>
-          <li>El almacenamiento local del navegador no equivale a un respaldo en la nube; descarga tu archivo JSON al concluir cada sesión.</li>
-          <li>El PDF y el JSON descargados contienen información organizacional y deben resguardarse responsablemente.</li>
+          <li>
+            <strong>Modo local predeterminado:</strong> Mientras no inicies sesión con Google, tus respuestas permanecen únicamente en el almacenamiento local (IndexedDB) de este navegador y la plataforma funciona sin conexión.
+          </li>
+          <li>
+            <strong>Sincronización académica con Google Drive:</strong> Al iniciar sesión con Google y aceptar explícitamente el aviso de privacidad, tu expediente y tus reportes PDF se almacenan de forma privada en la carpeta académica del profesor titular para seguimiento y evaluación, permitiéndote continuar desde cualquier computadora.
+          </li>
+          <li>
+            <strong>Aislamiento y cero rastreo comercial:</strong> El modo demostración jamás se sincroniza con Google Drive. La plataforma no utiliza herramientas de publicidad, analítica comercial ni telemetría de terceros, y permanece independiente de las entregas formales en Google Classroom.
+          </li>
+          <li>
+            <strong>Resguardo responsable:</strong> Utiliza únicamente información autorizada de tu organización (o un seudónimo). Conserva en lugar seguro los archivos PDF y JSON descargados.
+          </li>
         </ul>
 
         <div className="border-t border-[#E2E8F0] pt-4 flex flex-wrap items-center justify-between gap-3">

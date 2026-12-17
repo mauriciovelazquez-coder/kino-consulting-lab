@@ -3,6 +3,8 @@ import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { GlossaryDrawer } from '../common/GlossaryDrawer';
 import { BackupModal } from '../common/BackupModal';
+import { GoogleAccessModal } from '../auth/GoogleAccessModal';
+import { ConflictResolutionModal } from '../auth/ConflictResolutionModal';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -18,7 +20,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex bg-[#F5F7FA] text-[#172B4D]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#152B47] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#152B47] focus:px-4 py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Ir al contenido principal
       </a>
@@ -44,6 +46,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
       <GlossaryDrawer open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
       <BackupModal open={backupOpen} onClose={() => setBackupOpen(false)} />
+      <GoogleAccessModal />
+      <ConflictResolutionModal />
     </div>
   );
 };
