@@ -11,7 +11,7 @@
  * 4. Copia la URL /exec generada y compártela en el chat junto con tu Client ID.
  */
 
-var PEGA_AQUI_TU_GOOGLE_CLIENT_ID = "";
+var PEGA_AQUI_TU_GOOGLE_CLIENT_ID = "302943662129-b8qup9vcl0ogenbscktr9uubbq2rkr90.apps.googleusercontent.com";
 
 // ==================== Config.gs ====================
 /**
