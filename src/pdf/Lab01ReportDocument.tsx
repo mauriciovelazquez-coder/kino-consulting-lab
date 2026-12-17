@@ -26,9 +26,9 @@ const styles = StyleSheet.create({
   headerBanner: {
     backgroundColor: '#152B47',
     borderRadius: 4,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    marginBottom: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    marginBottom: 8,
   },
   headerInstitution: {
     fontFamily: 'Barlow',
@@ -41,13 +41,13 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontFamily: 'Barlow',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: 700,
     color: '#FFFFFF',
-    marginBottom: 3,
+    marginBottom: 2,
   },
   headerSubtitle: {
-    fontSize: 9,
+    fontSize: 8.8,
     color: '#DCEAF5',
   },
   metaGrid: {
@@ -57,13 +57,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderRadius: 4,
-    padding: 8,
-    marginBottom: 12,
+    padding: 6.5,
+    marginBottom: 8,
   },
   metaCell: {
     width: '33.33%',
     paddingRight: 8,
-    marginBottom: 4,
+    marginBottom: 3,
   },
   metaLabel: {
     fontSize: 7.5,
@@ -78,29 +78,29 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Barlow',
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: 700,
     color: '#152B47',
     borderBottomWidth: 1.5,
     borderBottomColor: '#28649B',
-    paddingBottom: 3,
-    marginTop: 10,
-    marginBottom: 7,
+    paddingBottom: 2.5,
+    marginTop: 7,
+    marginBottom: 5,
   },
   subTitle: {
     fontFamily: 'Barlow',
-    fontSize: 9.8,
+    fontSize: 9.2,
     fontWeight: 700,
     color: '#28649B',
-    marginTop: 6,
-    marginBottom: 3,
+    marginTop: 4,
+    marginBottom: 2,
   },
   card: {
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderRadius: 4,
-    padding: 9,
-    marginBottom: 8,
+    padding: 7.5,
+    marginBottom: 6,
     backgroundColor: '#FFFFFF',
   },
   softCard: {
@@ -299,7 +299,7 @@ export const Lab01ReportDocument: React.FC<Lab01ReportDocumentProps> = ({ dossie
           </View>
         </View>
 
-        <Text style={styles.sectionTitle} minPresenceAhead={90}>
+        <Text style={styles.sectionTitle} minPresenceAhead={240}>
           2. Posición competitiva preliminar (Productividad vs. Competitividad)
         </Text>
         <View style={styles.card} wrap={false}>
