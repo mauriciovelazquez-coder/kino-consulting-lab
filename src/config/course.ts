@@ -24,8 +24,8 @@ export const COURSE_CONFIG = {
     perLabPercent: 5,
     finalProjectPercent: 65,
   },
-  // Modifica `entrega4DateLabel` cuando el calendario escolar confirme el viernes de presentación final.
-  entrega4DateLabel: 'Viernes de presentación final en clase (fecha por confirmar)',
+  // Fecha confirmada conforme al calendario oficial MDHyO 2025-2027.
+  entrega4DateLabel: '19 de febrero de 2027 (18:30 a 21:00 h)',
 } as const;
 
 export const PROJECT_DELIVERIES: ProjectDeliveryConfig[] = [
@@ -53,9 +53,9 @@ export const PROJECT_DELIVERIES: ProjectDeliveryConfig[] = [
   {
     id: 'entrega-3',
     number: 3,
-    title: 'Entrega 3: Implementación de la intervención',
+    title: 'Entrega 3: Diseño de la intervención y evaluación de resultados',
     description:
-      'Ejecución documentada del plan de intervención, gestión del cambio organizacional, seguimiento de hitos y registro de avances en indicadores.',
+      'Diseño detallado del plan de intervención (actividades, responsables, recursos y plazos), gestión del cambio organizacional, línea base, metas y método de evaluación de resultados.',
     weightPercent: 15,
     dateLabel: '4 de febrero de 2027',
     isoDate: '2027-02-04',
@@ -68,6 +68,7 @@ export const PROJECT_DELIVERIES: ProjectDeliveryConfig[] = [
       'Informe ejecutivo integral de consultoría, evaluación de resultados obtenidos frente a línea base y exposición oral ante sínodo académico.',
     weightPercent: 20,
     dateLabel: COURSE_CONFIG.entrega4DateLabel,
-    isDateConfigurable: true,
+    isoDate: '2027-02-19',
+    isDateConfigurable: false,
   },
 ];

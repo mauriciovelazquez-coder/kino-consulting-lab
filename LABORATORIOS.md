@@ -13,8 +13,8 @@
 - **Proyecto final de consultoría (65%)**:
   - **Entrega 1 (15% — 7 de enero de 2027)**: Presentación de la propuesta (vinculada directamente al resultado del Laboratorio 01).
   - **Entrega 2 (15% — 21 de enero de 2027)**: Diagnóstico, alternativas de intervención, análisis costo-beneficio y ROI de cada alternativa.
-  - **Entrega 3 (15% — 4 de febrero de 2027)**: Implementación de la intervención.
-  - **Entrega 4 (20% — configurable en `src/config/course.ts`)**: Documento final y presentación oral de resultados.
+  - **Entrega 3 (15% — 4 de febrero de 2027)**: Diseño de la intervención y evaluación de resultados.
+  - **Entrega 4 (20% — 19 de febrero de 2027)**: Documento final y presentación oral de resultados.
 
 ## 2. Catálogo de Laboratorios
 
@@ -25,7 +25,7 @@
 | 03 | Nuevos conceptos del trabajo | Próximamente (bloqueado) |
 | 04 | Procesos de negocio | Próximamente (bloqueado) |
 | 05 | Consultoría y cambio organizacional | Próximamente (bloqueado) |
-| 06 | Evaluación económica de alternativas | Próximamente (bloqueado) |
+| 06 | Posicionamiento y aprendizaje continuo | Próximamente (bloqueado) |
 | 07 | Evaluación de resultados de la intervención | Próximamente (bloqueado) |
 
 ## 3. Fórmulas y Reglas del Laboratorio 01

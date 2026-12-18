@@ -42,7 +42,7 @@ var LAB_CATALOG = {
   'lab-03': { number: '03', name: 'Nuevos conceptos del trabajo', pdfName: 'Laboratorio 03.pdf' },
   'lab-04': { number: '04', name: 'Procesos de negocio', pdfName: 'Laboratorio 04.pdf' },
   'lab-05': { number: '05', name: 'Consultoría y cambio organizacional', pdfName: 'Laboratorio 05.pdf' },
-  'lab-06': { number: '06', name: 'Evaluación económica de alternativas', pdfName: 'Laboratorio 06.pdf' },
+  'lab-06': { number: '06', name: 'Posicionamiento y aprendizaje continuo', pdfName: 'Laboratorio 06.pdf' },
   'lab-07': { number: '07', name: 'Evaluación de resultados de la intervención', pdfName: 'Laboratorio 07.pdf' }
 };
 
