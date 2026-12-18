@@ -22,6 +22,12 @@ export interface StoredCloudMetadata {
     jsonUrl: string;
     studentFolderName: string;
   } | null;
+  lab02CloudDelivery: {
+    deliveredAt: string;
+    pdfUrl: string;
+    jsonUrl: string;
+    studentFolderName: string;
+  } | null;
 }
 
 export const DEFAULT_CLOUD_METADATA: StoredCloudMetadata = {
@@ -31,6 +37,7 @@ export const DEFAULT_CLOUD_METADATA: StoredCloudMetadata = {
   lastSyncedFingerprint: null,
   pendingCloudSync: false,
   lab01CloudDelivery: null,
+  lab02CloudDelivery: null,
 };
 
 class KinoConsultingLabDatabase extends Dexie {

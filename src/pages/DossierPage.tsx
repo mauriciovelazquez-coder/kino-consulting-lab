@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useDossier } from '../db/DossierContext';
 import { parseAndMigrateImportedJson } from '../domain/migrations';
+import { getLab02FromDossier } from '../domain/lab02';
 import type { DossierRecord } from '../types/dossier';
 import { formatDateTimeEsMx } from '../utils/formatters';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -272,6 +273,13 @@ export const DossierPage: React.FC = () => {
                 <dd className="font-semibold text-[#152B47]">
                   {previewImport.labs.lab01.calculated.progressPercent}% (
                   {previewImport.labs.lab01.completed ? 'Completado' : 'En progreso'})
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#64748B]">Avance Laboratorio 02 recalculado:</dt>
+                <dd className="font-semibold text-[#152B47]">
+                  {getLab02FromDossier(previewImport).calculated.progressPercent}% (
+                  {getLab02FromDossier(previewImport).completed ? 'Completado' : 'En progreso'})
                 </dd>
               </div>
             </dl>

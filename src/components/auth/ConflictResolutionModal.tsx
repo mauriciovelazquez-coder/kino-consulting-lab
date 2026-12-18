@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Cloud, Download, HardDrive, Loader2, ShieldCheck } from 'lucide-react';
 import { useDossier } from '../../db/DossierContext';
+import { getLab02FromDossier } from '../../domain/lab02';
 import { formatDateTimeEsMx } from '../../utils/formatters';
 
 export const ConflictResolutionModal: React.FC = () => {
@@ -79,11 +80,12 @@ export const ConflictResolutionModal: React.FC = () => {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#64748B]">Avance Laboratorio 01:</dt>
+                  <dt className="text-[#64748B]">Avance Laboratorios:</dt>
                   <dd className="font-semibold text-[#172B4D]">
-                    {localDossier.labs.lab01.calculated.progressPercent}% (Etapa 0
-                    {localDossier.labs.lab01.currentStage}) ·{' '}
-                    {localDossier.labs.lab01.completed ? 'Finalizado' : 'En progreso'}
+                    Lab 01: {localDossier.labs.lab01.calculated.progressPercent}% (
+                    {localDossier.labs.lab01.completed ? 'Finalizado' : 'En progreso'}) · Lab 02:{' '}
+                    {getLab02FromDossier(localDossier).calculated.progressPercent}% (
+                    {getLab02FromDossier(localDossier).completed ? 'Finalizado' : 'En progreso'})
                   </dd>
                 </div>
               </dl>
@@ -148,11 +150,12 @@ export const ConflictResolutionModal: React.FC = () => {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#64748B]">Avance Laboratorio 01:</dt>
+                  <dt className="text-[#64748B]">Avance Laboratorios:</dt>
                   <dd className="font-semibold text-[#172B4D]">
-                    {cloudDossier.labs.lab01.calculated.progressPercent}% (Etapa 0
-                    {cloudDossier.labs.lab01.currentStage}) ·{' '}
-                    {cloudDossier.labs.lab01.completed ? 'Finalizado' : 'En progreso'}
+                    Lab 01: {cloudDossier.labs.lab01.calculated.progressPercent}% (
+                    {cloudDossier.labs.lab01.completed ? 'Finalizado' : 'En progreso'}) · Lab 02:{' '}
+                    {getLab02FromDossier(cloudDossier).calculated.progressPercent}% (
+                    {getLab02FromDossier(cloudDossier).completed ? 'Finalizado' : 'En progreso'})
                   </dd>
                 </div>
               </dl>

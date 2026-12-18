@@ -1,5 +1,6 @@
 import type { DossierRecord, ExportedDossierFile, Lab01Data, OrganizationProfile } from '../types/dossier';
 import { DEFAULT_TRENDS, recalculateDossier } from './calculations';
+import { createEmptyLab02, normalizeLab02Data } from './lab02';
 import { ExportedDossierFileSchema } from './schemas';
 
 export const CURRENT_SCHEMA_VERSION = 1;
@@ -223,7 +224,9 @@ export function createEmptyDossier(id: 'primary' | 'demo' = 'primary'): DossierR
     organizationProfile: createEmptyOrganizationProfile(),
     labs: {
       lab01: createEmptyLab01(),
-      additionalLabs: {},
+      additionalLabs: {
+        'lab-02': createEmptyLab02(),
+      },
     },
   });
 }
@@ -249,6 +252,7 @@ export function migrateStoredDossier(raw: DossierRecord): DossierRecord {
       },
       additionalLabs: {
         ...(raw.labs?.additionalLabs ?? {}),
+        'lab-02': normalizeLab02Data(raw.labs?.additionalLabs?.['lab-02']),
       },
     },
   };
@@ -305,7 +309,10 @@ export function parseAndMigrateImportedJson(
         ...base.labs.lab01,
         ...fileData.labs.lab01,
       },
-      additionalLabs: fileData.labs.additionalLabs ?? {},
+      additionalLabs: {
+        ...(fileData.labs.additionalLabs ?? {}),
+        'lab-02': normalizeLab02Data(fileData.labs.additionalLabs?.['lab-02']),
+      },
     },
   };
 

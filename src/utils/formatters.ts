@@ -18,8 +18,25 @@ export function sanitizeFileNamePart(raw: string, fallback = 'Estudiante'): stri
 }
 
 export function buildPdfFileName(studentName: string): string {
+  return buildLabPdfFileName(studentName, '01');
+}
+
+export function buildLabPdfFileName(studentName: string, labCode: string): string {
   const safeName = sanitizeFileNamePart(studentName, 'Estudiante');
-  return `Laboratorio_01_${safeName}.pdf`;
+  return `Laboratorio_${labCode}_${safeName}.pdf`;
+}
+
+export function formatCurrencyMxn(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value) || !Number.isFinite(value)) {
+    return '—';
+  }
+  const hasDecimals = Math.abs(value - Math.round(value)) > 0.001;
+  return new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(value);
 }
 
 export function buildDossierJsonFileName(studentName: string): string {

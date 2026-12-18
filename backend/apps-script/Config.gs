@@ -6,7 +6,7 @@
 
 var KINO_CONFIG = {
   SERVICE_NAME: 'Kino Consulting Lab - Backend',
-  SERVICE_VERSION: '1.1.0',
+  SERVICE_VERSION: '1.2.0',
   PROFESSOR_NAME: 'MC Carlos Mauricio Velázquez Camargo',
   PROFESSOR_EMAIL: 'mauriciovelazquez@espacio3i.com',
   PARENT_COURSE_FOLDER_ID: '1ExYATR-MybhCNd_YtYQW0fDIP_AMMLsf',
@@ -25,6 +25,7 @@ var KINO_CONFIG = {
     LABS: 'LABORATORIOS',
     INDICATORS: 'INDICADORES',
     LAB01_RESULTS: 'RESULTADOS LABORATORIO 01',
+    LAB02_RESULTS: 'RESULTADOS LABORATORIO 02',
     AUTHORIZATIONS: 'AUTORIZACIONES'
   },
   ALLOWED_ORIGINS: [
@@ -38,7 +39,7 @@ var KINO_CONFIG = {
 
 var LAB_CATALOG = {
   'lab-01': { number: '01', name: 'Identificación de un reto de competitividad organizacional', pdfName: 'Laboratorio 01.pdf' },
-  'lab-02': { number: '02', name: 'Paradigmas organizacionales', pdfName: 'Laboratorio 02.pdf' },
+  'lab-02': { number: '02', name: 'Transformación de paradigmas y generación de valor competitivo', pdfName: 'Laboratorio 02.pdf' },
   'lab-03': { number: '03', name: 'Nuevos conceptos del trabajo', pdfName: 'Laboratorio 03.pdf' },
   'lab-04': { number: '04', name: 'Procesos de negocio', pdfName: 'Laboratorio 04.pdf' },
   'lab-05': { number: '05', name: 'Consultoría y cambio organizacional', pdfName: 'Laboratorio 05.pdf' },

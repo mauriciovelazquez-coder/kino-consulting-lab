@@ -25,8 +25,16 @@ import { useNavigate } from 'react-router-dom';
 import { COURSE_CONFIG } from '../config/course';
 import { useDossier } from '../db/DossierContext';
 import { validateLab01Completeness } from '../domain/calculations';
+import {
+  getEconomicBenefitLabel,
+  getLab02FromDossier,
+  getPerspectiveTitle,
+  UNIT2_PERSPECTIVES,
+  validateLab02Completeness,
+} from '../domain/lab02';
 import { parseAndMigrateImportedJson } from '../domain/migrations';
 import { generateLab01PdfBlob } from '../pdf/generateLab01Pdf';
+import { generateLab02PdfBlob } from '../pdf/generateLab02Pdf';
 import {
   fetchTeacherDashboard,
   fetchTeacherStudentDetail,
@@ -40,9 +48,10 @@ import type {
   TeacherStudentLabRow,
 } from '../types/cloud';
 import type { DossierRecord } from '../types/dossier';
-import { formatDateTimeEsMx, formatNumber2 } from '../utils/formatters';
+import { formatCurrencyMxn, formatDateTimeEsMx, formatNumber2 } from '../utils/formatters';
 
 type StudentDetailTab = 'progreso' | 'respuestas' | 'matrices' | 'indicadores' | 'historial';
+type Lab02DetailTab = 'progreso' | 'reto_paradigmas' | 'unidad2' | 'valor_declaracion' | 'historial';
 
 export const TeacherDashboardPage: React.FC = () => {
   const { authSession, isProfessor, googleConfig, isGoogleConfigured, openAccessModal } =
@@ -65,6 +74,8 @@ export const TeacherDashboardPage: React.FC = () => {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [activeDetailTab, setActiveDetailTab] = useState<StudentDetailTab>('progreso');
+  const [inspectorLab, setInspectorLab] = useState<'01' | '02'>('01');
+  const [activeLab02Tab, setActiveLab02Tab] = useState<Lab02DetailTab>('progreso');
   const [inlinePdfUrl, setInlinePdfUrl] = useState<string | null>(null);
   const [generatingInlinePdf, setGeneratingInlinePdf] = useState(false);
 
@@ -115,6 +126,8 @@ export const TeacherDashboardPage: React.FC = () => {
     setParsedStudentDossier(null);
     setDetailError(null);
     setActiveDetailTab('progreso');
+    setActiveLab02Tab('progreso');
+    setInspectorLab(row.labNumber === '02' ? '02' : '01');
     if (inlinePdfUrl) {
       URL.revokeObjectURL(inlinePdfUrl);
       setInlinePdfUrl(null);
@@ -152,7 +165,10 @@ export const TeacherDashboardPage: React.FC = () => {
     if (!parsedStudentDossier) return;
     setGeneratingInlinePdf(true);
     try {
-      const blob = await generateLab01PdfBlob(parsedStudentDossier);
+      const blob =
+        inspectorLab === '02'
+          ? await generateLab02PdfBlob(parsedStudentDossier)
+          : await generateLab01PdfBlob(parsedStudentDossier);
       if (inlinePdfUrl) {
         URL.revokeObjectURL(inlinePdfUrl);
       }
@@ -595,7 +611,9 @@ export const TeacherDashboardPage: React.FC = () => {
                 </tr>
               ) : (
                 filteredRows.map((row) => {
-                  const isSelected = selectedRow?.studentId === row.studentId;
+                  const isSelected =
+                    selectedRow?.studentId === row.studentId &&
+                    selectedRow?.labNumber === row.labNumber;
                   return (
                     <tr
                       key={`${row.studentId}-${row.labNumber}`}
@@ -700,22 +718,28 @@ export const TeacherDashboardPage: React.FC = () => {
                 {selectedRow.studentName} — {selectedRow.organizationName}
               </h2>
               <p className="text-xs text-[#64748B]">
-                {selectedRow.email} · Avance Laboratorio 01: {selectedRow.progressPercent}% ({selectedRow.status})
+                {selectedRow.email} · Lab {selectedRow.labNumber}: {selectedRow.progressPercent}% (
+                {selectedRow.status})
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {studentDetail?.evidences[0]?.url && (
-                <a
-                  href={studentDetail.evidences[0].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary text-xs"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  Abrir reporte PDF en Drive
-                </a>
-              )}
+              {(() => {
+                const labEvidence = studentDetail?.evidences.find(
+                  (e) => e.labNumber === inspectorLab
+                );
+                return labEvidence?.url ? (
+                  <a
+                    href={labEvidence.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary text-xs"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    Abrir Laboratorio {inspectorLab}.pdf en Drive
+                  </a>
+                ) : null;
+              })()}
               {parsedStudentDossier && (
                 <button
                   type="button"
@@ -797,50 +821,131 @@ export const TeacherDashboardPage: React.FC = () => {
 
           {parsedStudentDossier && !detailLoading && (
             <div className="space-y-4">
-              {/* Pestañas de inspección docente */}
-              <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
-                {(
-                  [
-                    ['progreso', 'Progreso por etapas'],
-                    ['respuestas', 'Respuestas y problemas'],
-                    ['matrices', 'Matrices estratégicas'],
-                    ['indicadores', 'Indicadores preliminares'],
-                    ['historial', 'Entregas anteriores'],
-                  ] as Array<[StudentDetailTab, string]>
-                ).map(([tabKey, label]) => (
-                  <button
-                    key={tabKey}
-                    type="button"
-                    onClick={() => setActiveDetailTab(tabKey)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                      activeDetailTab === tabKey
-                        ? 'bg-[#152B47] text-white'
-                        : 'bg-[#F8FAFC] text-[#172B4D] border border-[#E2E8F0] hover:bg-[#DCEAF5]/40'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+              {/* Selector de laboratorio en el Inspector */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
+                <span className="text-xs font-bold text-[#152B47]">
+                  Laboratorio inspeccionado:
+                </span>
+                <div className="inline-flex rounded-lg border border-[#CBD5E1] bg-white p-0.5 text-xs">
+                  {(['01', '02'] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      data-testid={`inspector-lab-toggle-${code}`}
+                      onClick={() => {
+                        setInspectorLab(code);
+                        if (inlinePdfUrl) {
+                          URL.revokeObjectURL(inlinePdfUrl);
+                          setInlinePdfUrl(null);
+                        }
+                      }}
+                      className={`rounded-md px-3 py-1 font-semibold cursor-pointer ${
+                        inspectorLab === code
+                          ? 'bg-[#28649B] text-white'
+                          : 'text-[#64748B] hover:text-[#152B47]'
+                      }`}
+                    >
+                      Laboratorio {code}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {activeDetailTab === 'progreso' && (
-                <StudentProgressSection dossier={parsedStudentDossier} detail={studentDetail} />
-              )}
+              {inspectorLab === '01' ? (
+                <>
+                  {/* Pestañas de inspección docente Lab 01 */}
+                  <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
+                    {(
+                      [
+                        ['progreso', 'Progreso por etapas'],
+                        ['respuestas', 'Respuestas y problemas'],
+                        ['matrices', 'Matrices estratégicas'],
+                        ['indicadores', 'Indicadores preliminares'],
+                        ['historial', 'Entregas anteriores'],
+                      ] as Array<[StudentDetailTab, string]>
+                    ).map(([tabKey, label]) => (
+                      <button
+                        key={tabKey}
+                        type="button"
+                        onClick={() => setActiveDetailTab(tabKey)}
+                        className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          activeDetailTab === tabKey
+                            ? 'bg-[#152B47] text-white'
+                            : 'bg-[#F8FAFC] text-[#172B4D] border border-[#E2E8F0] hover:bg-[#DCEAF5]/40'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
 
-              {activeDetailTab === 'respuestas' && (
-                <StudentResponsesSection dossier={parsedStudentDossier} />
-              )}
+                  {activeDetailTab === 'progreso' && (
+                    <StudentProgressSection dossier={parsedStudentDossier} detail={studentDetail} />
+                  )}
 
-              {activeDetailTab === 'matrices' && (
-                <StudentMatricesSection dossier={parsedStudentDossier} />
-              )}
+                  {activeDetailTab === 'respuestas' && (
+                    <StudentResponsesSection dossier={parsedStudentDossier} />
+                  )}
 
-              {activeDetailTab === 'indicadores' && (
-                <StudentIndicatorsSection dossier={parsedStudentDossier} />
-              )}
+                  {activeDetailTab === 'matrices' && (
+                    <StudentMatricesSection dossier={parsedStudentDossier} />
+                  )}
 
-              {activeDetailTab === 'historial' && (
-                <StudentHistorySection detail={studentDetail} />
+                  {activeDetailTab === 'indicadores' && (
+                    <StudentIndicatorsSection dossier={parsedStudentDossier} />
+                  )}
+
+                  {activeDetailTab === 'historial' && (
+                    <StudentHistorySection detail={studentDetail} />
+                  )}
+                </>
+              ) : (
+                <>
+                  {/* Pestañas de inspección docente Lab 02 */}
+                  <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
+                    {(
+                      [
+                        ['progreso', 'Progreso por etapas (5)'],
+                        ['reto_paradigmas', 'Reto y paradigmas'],
+                        ['unidad2', 'Unidad 2 y alternativas'],
+                        ['valor_declaracion', 'Valor y declaración'],
+                        ['historial', 'Entregas anteriores'],
+                      ] as Array<[Lab02DetailTab, string]>
+                    ).map(([tabKey, label]) => (
+                      <button
+                        key={tabKey}
+                        type="button"
+                        onClick={() => setActiveLab02Tab(tabKey)}
+                        className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          activeLab02Tab === tabKey
+                            ? 'bg-[#152B47] text-white'
+                            : 'bg-[#F8FAFC] text-[#172B4D] border border-[#E2E8F0] hover:bg-[#DCEAF5]/40'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeLab02Tab === 'progreso' && (
+                    <StudentLab02ProgressSection
+                      dossier={parsedStudentDossier}
+                      detail={studentDetail}
+                    />
+                  )}
+                  {activeLab02Tab === 'reto_paradigmas' && (
+                    <StudentLab02ParadigmsSection dossier={parsedStudentDossier} />
+                  )}
+                  {activeLab02Tab === 'unidad2' && (
+                    <StudentLab02Unit2Section dossier={parsedStudentDossier} />
+                  )}
+                  {activeLab02Tab === 'valor_declaracion' && (
+                    <StudentLab02ValueSection dossier={parsedStudentDossier} />
+                  )}
+                  {activeLab02Tab === 'historial' && (
+                    <StudentHistorySection detail={studentDetail} />
+                  )}
+                </>
               )}
             </div>
           )}
@@ -1356,6 +1461,264 @@ const StudentHistorySection: React.FC<{ detail: TeacherStudentDetailData | null 
           ))}
         </tbody>
       </table>
+    </div>
+  );
+};
+
+/* ==================== SECCIONES DOCENTES LABORATORIO 02 ==================== */
+
+const StudentLab02ProgressSection: React.FC<{
+  dossier: DossierRecord;
+  detail: TeacherStudentDetailData | null;
+}> = ({ dossier, detail }) => {
+  const lab02 = getLab02FromDossier(dossier);
+  const check = validateLab02Completeness(dossier.organizationProfile, lab02);
+  const stages = [
+    { num: 1, title: 'Etapa 01 — El reto competitivo', ok: check.stage01Complete },
+    { num: 2, title: 'Etapa 02 — Identificación de paradigmas', ok: check.stage02Complete },
+    { num: 3, title: 'Etapa 03 — Nuevos paradigmas (Unidad 2)', ok: check.stage03Complete },
+    { num: 4, title: 'Etapa 04 — Estimación del valor potencial', ok: check.stage04Complete },
+    { num: 5, title: 'Etapa 05 — Oportunidad de consultoría', ok: check.stage05Complete },
+  ];
+  const lab02Evidence = detail?.evidences.find((e) => e.labId === 'lab-02');
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-lg border border-[#28649B]/30 bg-[#DCEAF5]/30 p-3 text-xs text-[#152B47]">
+        <strong>Criterio de evaluación:</strong> Entrega completa / no entrega (5%). Avance Lab 02:{' '}
+        <strong>{lab02.calculated.progressPercent}%</strong>{' '}
+        {lab02.completed ? '· Finalizado' : '· En progreso'}.
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {stages.map((s) => (
+          <div
+            key={s.num}
+            className={`rounded-lg border p-3 text-xs flex items-center justify-between ${
+              s.ok
+                ? 'border-[#16835F]/30 bg-[#16835F]/5 text-[#152B47]'
+                : 'border-[#D97706]/35 bg-[#D97706]/5 text-[#152B47]'
+            }`}
+          >
+            <span className="font-semibold">{s.title}</span>
+            {s.ok ? (
+              <CheckCircle2 className="h-4 w-4 text-[#16835F] shrink-0" />
+            ) : (
+              <Clock className="h-4 w-4 text-[#D97706] shrink-0" />
+            )}
+          </div>
+        ))}
+      </div>
+      {lab02Evidence && (
+        <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs flex items-center justify-between">
+          <span>
+            <strong>{lab02Evidence.fileName}</strong> · Actualizado:{' '}
+            {formatDateTimeEsMx(lab02Evidence.updatedAt)}
+          </span>
+          <a
+            href={lab02Evidence.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#28649B] hover:underline inline-flex items-center gap-1"
+          >
+            Abrir PDF <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const StudentLab02ParadigmsSection: React.FC<{ dossier: DossierRecord }> = ({ dossier }) => {
+  const lab02 = getLab02FromDossier(dossier);
+  return (
+    <div className="space-y-4 text-xs">
+      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5">
+        <h3 className="font-bold text-sm text-[#152B47]">Reto competitivo (Etapa 01)</h3>
+        <p>
+          <strong>Empresa / Área:</strong> {lab02.stage01.companyName || '—'} ·{' '}
+          {lab02.stage01.interventionArea || '—'}
+        </p>
+        <p>
+          <strong>Necesidad:</strong> {lab02.stage01.identifiedNeed || '—'}
+        </p>
+        <p>
+          <strong>Atributos competitivos:</strong>{' '}
+          {lab02.stage01.competitiveAttributes.join(', ') || '—'}
+        </p>
+        <p>
+          <strong>Impacto en lo que valoran los clientes:</strong>{' '}
+          {lab02.stage01.problemImpactOnCustomerValue || '—'}
+        </p>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold text-[#64748B]">
+              <th className="px-3 py-2">Paradigma actual</th>
+              <th className="px-3 py-2">Clasificación</th>
+              <th className="px-3 py-2">¿Por qué existe?</th>
+              <th className="px-3 py-2">Consecuencia</th>
+              <th className="px-3 py-2">Evidencia / Comprobación</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E2E8F0]">
+            {lab02.stage02.paradigms.map((p, idx) => (
+              <tr key={p.id}>
+                <td className="px-3 py-2 font-semibold text-[#152B47]">
+                  P{idx + 1}: {p.currentParadigm || '—'}
+                </td>
+                <td className="px-3 py-2 whitespace-nowrap">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      p.evidenceClassification === 'hecho_comprobado'
+                        ? 'bg-[#16835F]/10 text-[#16835F]'
+                        : 'bg-[#D97706]/10 text-[#D97706]'
+                    }`}
+                  >
+                    {p.evidenceClassification === 'hecho_comprobado'
+                      ? 'Hecho comprobado'
+                      : 'Supuesto pendiente'}
+                  </span>
+                </td>
+                <td className="px-3 py-2">{p.whyItExists || '—'}</td>
+                <td className="px-3 py-2">{p.competitiveConsequence || '—'}</td>
+                <td className="px-3 py-2">
+                  <p>{p.availableEvidence || '—'}</p>
+                  <p className="text-[#64748B] mt-0.5">Verificar: {p.howToVerify || '—'}</p>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+const StudentLab02Unit2Section: React.FC<{ dossier: DossierRecord }> = ({ dossier }) => {
+  const lab02 = getLab02FromDossier(dossier);
+  return (
+    <div className="space-y-4 text-xs">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {UNIT2_PERSPECTIVES.map((meta) => {
+          const item = lab02.stage03.perspectives.find((p) => p.id === meta.id);
+          return (
+            <div key={meta.id} className="rounded-lg border border-[#E2E8F0] p-3 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-bold text-[#152B47]">
+                  {meta.number}. {meta.title}
+                </p>
+                {item?.notApplicable && (
+                  <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-bold text-[#64748B]">
+                    No aplicable
+                  </span>
+                )}
+              </div>
+              <p className="text-[#172B4D]">
+                {item?.notApplicable
+                  ? `Justificación: ${item.notApplicableJustification || '—'}`
+                  : item?.opportunity || '—'}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold text-[#64748B]">
+              <th className="px-3 py-2">Alternativa prioritaria</th>
+              <th className="px-3 py-2">Paradigma que transforma</th>
+              <th className="px-3 py-2">Atributo</th>
+              <th className="px-3 py-2">Beneficio potencial</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E2E8F0]">
+            {lab02.stage03.priorityAlternatives.map((alt, idx) => (
+              <tr key={alt.id}>
+                <td className="px-3 py-2 font-semibold text-[#152B47]">
+                  {idx + 1}. {alt.alternative || '—'}
+                  {alt.sourcePerspectiveId && (
+                    <span className="block text-[10px] text-[#64748B]">
+                      {getPerspectiveTitle(alt.sourcePerspectiveId)}
+                    </span>
+                  )}
+                </td>
+                <td className="px-3 py-2">{alt.paradigmTransformed || '—'}</td>
+                <td className="px-3 py-2 font-bold text-[#28649B]">
+                  {alt.competitiveAttribute || '—'}
+                </td>
+                <td className="px-3 py-2">{alt.potentialBenefit || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+const StudentLab02ValueSection: React.FC<{ dossier: DossierRecord }> = ({ dossier }) => {
+  const lab02 = getLab02FromDossier(dossier);
+  const s4 = lab02.stage04;
+  const s5 = lab02.stage05;
+  const econ = lab02.calculated.economicValue;
+
+  return (
+    <div className="space-y-4 text-xs">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <p className="font-bold text-[#152B47]">Valor para el cliente</p>
+          <p className="mt-1">{s4.customerValue || '—'}</p>
+        </div>
+        <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <p className="font-bold text-[#152B47]">Valor competitivo</p>
+          <p className="mt-1">{s4.competitiveValue || '—'}</p>
+        </div>
+        <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <p className="font-bold text-[#152B47]">Valor económico</p>
+          <p className="mt-1">{s4.economicValueDescription || '—'}</p>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-[#28649B]/30 bg-[#F5F9FC] p-4 space-y-2">
+        <p className="font-bold text-[#152B47]">
+          Calculadora económica ({getEconomicBenefitLabel(s4.benefitType)})
+        </p>
+        <p>
+          <strong>Indicador:</strong> {s4.indicatorName || '—'} ·{' '}
+          <strong>Fecha estimada:</strong> {s4.targetDate || '—'}
+        </p>
+        <p className="font-semibold text-[#16835F]">
+          {econ.status === 'calculated'
+            ? `Valor económico potencial: ${formatCurrencyMxn(econ.totalPotentialValue)} (${formatCurrencyMxn(econ.valuePerPeriod)} / periodo × ${s4.periodCount} ${s4.periodUnit})`
+            : econ.summaryLabel}
+        </p>
+        <p className="text-[#64748B]">
+          <strong>Supuestos pendientes:</strong> {s4.pendingAssumptions || '—'}
+        </p>
+      </div>
+
+      <div className="rounded-lg border border-[#E2E8F0] p-4 space-y-2">
+        <p className="font-bold text-sm text-[#152B47]">
+          Declaración ejecutiva de oportunidad (Etapa 05)
+        </p>
+        <p className="leading-relaxed font-medium text-[#152B47]">
+          {s5.executiveOpportunityStatement || '—'}
+        </p>
+        <p>
+          <strong>Información a validar con el cliente:</strong>{' '}
+          {s5.infoToValidateWithClient || '—'}
+        </p>
+        <p>
+          <strong>Aspectos para la propuesta:</strong> {s5.aspectsForProposal || '—'}
+        </p>
+        <p>
+          <strong>Responsabilidad profesional:</strong> {s5.professionalResponsibility || '—'}
+        </p>
+      </div>
     </div>
   );
 };

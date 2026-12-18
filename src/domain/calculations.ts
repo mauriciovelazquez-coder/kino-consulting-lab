@@ -18,6 +18,7 @@ import type {
   TrendsCalculated,
 } from '../types/dossier';
 import { countWords } from '../utils/formatters';
+import { recalculateLab02 } from './lab02';
 
 export const PRODUCTIVITY_CRITERIA = [
   { key: 'prod_resources', number: 1, label: 'Utilización eficiente de los recursos' },
@@ -731,11 +732,21 @@ export function recalculateDossier(dossier: DossierRecord): DossierRecord {
 
   const progressPercent = Math.round((completedStages / 6) * 100);
 
+  const lab02 = recalculateLab02(
+    dossier.organizationProfile,
+    dossier.labs.additionalLabs?.['lab-02']
+  );
+
   const completedLabIds = new Set(dossier.completedLabIds);
   if (lab01.completed) {
     completedLabIds.add('lab-01');
   } else {
     completedLabIds.delete('lab-01');
+  }
+  if (lab02.completed) {
+    completedLabIds.add('lab-02');
+  } else {
+    completedLabIds.delete('lab-02');
   }
 
   return {
@@ -752,6 +763,10 @@ export function recalculateDossier(dossier: DossierRecord): DossierRecord {
           indicatorGaps,
           progressPercent,
         },
+      },
+      additionalLabs: {
+        ...(dossier.labs.additionalLabs ?? {}),
+        'lab-02': lab02,
       },
     },
   };

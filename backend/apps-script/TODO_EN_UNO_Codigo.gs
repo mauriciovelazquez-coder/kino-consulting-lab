@@ -3,12 +3,11 @@
  * KINO CONSULTING LAB - BACKEND (ARCHIVO ÚNICO LISTO PARA PEGAR EN Código.gs)
  * ============================================================================
  * INSTRUCCIONES RÁPIDAS:
- * 1. Pega tu Google OAuth Client ID en PEGA_AQUI_TU_GOOGLE_CLIENT_ID abajo.
- * 2. Arriba selecciona la función "inicializarKinoConsultingLab" y pulsa Ejecutar.
- * 3. Haz clic en Implementar -> Nueva implementación -> Aplicación web:
- *      - Ejecutar como: Yo (mauriciovelazquez@espacio3i.com)
- *      - Quién tiene acceso: Cualquier persona
- * 4. Copia la URL /exec generada y compártela en el chat junto con tu Client ID.
+ * 1. Verifica que PEGA_AQUI_TU_GOOGLE_CLIENT_ID conserve tu Client ID abajo.
+ * 2. Arriba selecciona la función "inicializarKinoConsultingLab" y pulsa Ejecutar
+ *    (esto creará la nueva pestaña "RESULTADOS LABORATORIO 02" sin borrar datos).
+ * 3. Haz clic en Implementar -> Administrar implementaciones -> Editar (lápiz) ->
+ *    Versión: Nueva versión -> Implementar (mantiene intacta la URL /exec).
  */
 
 var PEGA_AQUI_TU_GOOGLE_CLIENT_ID = "302943662129-b8qup9vcl0ogenbscktr9uubbq2rkr90.apps.googleusercontent.com";
@@ -22,7 +21,7 @@ var PEGA_AQUI_TU_GOOGLE_CLIENT_ID = "302943662129-b8qup9vcl0ogenbscktr9uubbq2rkr
 
 var KINO_CONFIG = {
   SERVICE_NAME: 'Kino Consulting Lab - Backend',
-  SERVICE_VERSION: '1.1.0',
+  SERVICE_VERSION: '1.2.0',
   PROFESSOR_NAME: 'MC Carlos Mauricio Velázquez Camargo',
   PROFESSOR_EMAIL: 'mauriciovelazquez@espacio3i.com',
   PARENT_COURSE_FOLDER_ID: '1ExYATR-MybhCNd_YtYQW0fDIP_AMMLsf',
@@ -41,6 +40,7 @@ var KINO_CONFIG = {
     LABS: 'LABORATORIOS',
     INDICATORS: 'INDICADORES',
     LAB01_RESULTS: 'RESULTADOS LABORATORIO 01',
+    LAB02_RESULTS: 'RESULTADOS LABORATORIO 02',
     AUTHORIZATIONS: 'AUTORIZACIONES'
   },
   ALLOWED_ORIGINS: [
@@ -54,7 +54,7 @@ var KINO_CONFIG = {
 
 var LAB_CATALOG = {
   'lab-01': { number: '01', name: 'Identificación de un reto de competitividad organizacional', pdfName: 'Laboratorio 01.pdf' },
-  'lab-02': { number: '02', name: 'Paradigmas organizacionales', pdfName: 'Laboratorio 02.pdf' },
+  'lab-02': { number: '02', name: 'Transformación de paradigmas y generación de valor competitivo', pdfName: 'Laboratorio 02.pdf' },
   'lab-03': { number: '03', name: 'Nuevos conceptos del trabajo', pdfName: 'Laboratorio 03.pdf' },
   'lab-04': { number: '04', name: 'Procesos de negocio', pdfName: 'Laboratorio 04.pdf' },
   'lab-05': { number: '05', name: 'Consultoría y cambio organizacional', pdfName: 'Laboratorio 05.pdf' },
@@ -818,6 +818,7 @@ function handleSyncStudentDossier_(authContext, payload) {
 
   // Conservar vínculo al PDF si ya existe en la carpeta del estudiante
   var existingPdfUrl = findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-01');
+  var existingLab02PdfUrl = findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-02');
   var jsonUrl = 'https://drive.google.com/file/d/' + jsonFile.getId() + '/view';
 
   // Respaldo espejo en "Base de datos de laboratorios" indexado por sub único
@@ -830,7 +831,9 @@ function handleSyncStudentDossier_(authContext, payload) {
   updateAllTrackingSheets_(infra.spreadsheet, authContext.user, enrichedExport, {
     labId: 'lab-01',
     jsonUrl: jsonUrl,
-    pdfUrl: existingPdfUrl
+    pdfUrl: existingPdfUrl,
+    lab01PdfUrl: existingPdfUrl,
+    lab02PdfUrl: existingLab02PdfUrl
   });
 
   return {
@@ -896,6 +899,15 @@ function handleFinalizeStudentLab_(authContext, payload) {
     dossier.labs.lab01.completed = true;
     dossier.labs.lab01.completedAt = completedAt;
   }
+  if (labId === 'lab-02' && dossier.labs) {
+    if (!dossier.labs.additionalLabs) {
+      dossier.labs.additionalLabs = {};
+    }
+    if (dossier.labs.additionalLabs['lab-02']) {
+      dossier.labs.additionalLabs['lab-02'].completed = true;
+      dossier.labs.additionalLabs['lab-02'].completedAt = completedAt;
+    }
+  }
   var completedLabIds = Array.isArray(dossier.completedLabIds) ? dossier.completedLabIds.slice() : [];
   if (completedLabIds.indexOf(labId) === -1) {
     completedLabIds.push(labId);
@@ -938,10 +950,14 @@ function handleFinalizeStudentLab_(authContext, payload) {
   maybeSaveVersionHistory_(infra, folderCtx, jsonString, 'finalize', labId, pdfBytes);
 
   // 4. Actualizar base de datos de seguimiento en Google Sheets
+  var lab01ExistingUrl = labId === 'lab-01' ? pdfUrl : findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-01');
+  var lab02ExistingUrl = labId === 'lab-02' ? pdfUrl : findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-02');
   updateAllTrackingSheets_(infra.spreadsheet, authContext.user, enrichedExport, {
     labId: labId,
     jsonUrl: jsonUrl,
     pdfUrl: pdfUrl,
+    lab01PdfUrl: lab01ExistingUrl,
+    lab02PdfUrl: lab02ExistingUrl,
     completedAt: completedAt
   });
 
@@ -1208,6 +1224,20 @@ var SHEET_HEADERS = {
     'Planteamiento ejecutivo',
     'ID del estudiante'
   ],
+  LAB02_RESULTS: [
+    'Estudiante',
+    'Organización',
+    'Área de intervención',
+    'Atributos competitivos',
+    'Paradigma 1 (clasificación)',
+    'Paradigma 2 (clasificación)',
+    'Alternativas prioritarias',
+    'Indicador de valor',
+    'Tipo de beneficio',
+    'Valor económico potencial',
+    'Declaración ejecutiva',
+    'ID del estudiante'
+  ],
   AUTORIZACIONES: [
     'Correo electrónico',
     'Estado',
@@ -1248,6 +1278,7 @@ function ensureTrackingSheets_(spreadsheet) {
     { name: KINO_CONFIG.SHEETS.LABS, headers: SHEET_HEADERS.LABORATORIOS },
     { name: KINO_CONFIG.SHEETS.INDICATORS, headers: SHEET_HEADERS.INDICADORES },
     { name: KINO_CONFIG.SHEETS.LAB01_RESULTS, headers: SHEET_HEADERS.LAB01_RESULTS },
+    { name: KINO_CONFIG.SHEETS.LAB02_RESULTS, headers: SHEET_HEADERS.LAB02_RESULTS },
     { name: KINO_CONFIG.SHEETS.AUTHORIZATIONS, headers: SHEET_HEADERS.AUTORIZACIONES }
   ];
 
@@ -1414,8 +1445,13 @@ function updateAllTrackingSheets_(spreadsheet, verifiedUser, exportedDossier, me
   var lab01 = (exportedDossier.labs && exportedDossier.labs.lab01) || {};
   var calc = lab01.calculated || {};
   var lab01Progress = Number(calc.progressPercent || 0);
+  var lab02 = (exportedDossier.labs && exportedDossier.labs.additionalLabs && exportedDossier.labs.additionalLabs['lab-02']) || null;
+  var lab02Calc = (lab02 && lab02.calculated) || {};
+  var lab02Progress = Number(lab02Calc.progressPercent || 0);
+  var lab02Completed = Boolean(lab02 && lab02.completed);
   var completedLabsCount = Array.isArray(exportedDossier.completedLabIds) ? exportedDossier.completedLabIds.length : 0;
-  var overallProgress = Math.round(((completedLabsCount + (!lab01.completed ? lab01Progress / 100 : 0)) / 7) * 100);
+  var partialSum = (!lab01.completed ? lab01Progress / 100 : 0) + (!lab02Completed ? lab02Progress / 100 : 0);
+  var overallProgress = Math.round(((completedLabsCount + partialSum) / 7) * 100);
 
   // 1. Pestaña ESTUDIANTES (clave única: Columna 1 = ID del estudiante; conserva Fecha de registro en Columna 5)
   var studentsSheet = spreadsheet.getSheetByName(KINO_CONFIG.SHEETS.STUDENTS);
@@ -1435,10 +1471,10 @@ function updateAllTrackingSheets_(spreadsheet, verifiedUser, exportedDossier, me
     [5]
   );
 
-  // 2. Pestaña LABORATORIOS (clave compuesta: ID del estudiante + Número de laboratorio; conserva Fecha de inicio en Columna 8 y Enlace PDF en Columna 11 si ya existía)
+  // 2. Pestaña LABORATORIOS — fila para Lab 01 (clave compuesta: sub + '01')
   var labsSheet = spreadsheet.getSheetByName(KINO_CONFIG.SHEETS.LABS);
-  var labId = meta.labId || 'lab-01';
-  var labCatalogEntry = LAB_CATALOG[labId] || LAB_CATALOG['lab-01'];
+  var lab01Catalog = LAB_CATALOG['lab-01'];
+  var lab01PdfUrl = meta.lab01PdfUrl || (meta.labId === 'lab-01' ? meta.pdfUrl : '') || '';
   var labStatusLabel = lab01.completed
     ? 'Completado'
     : lab01Progress > 0 || Number(lab01.currentStage || 1) > 1
@@ -1449,8 +1485,8 @@ function updateAllTrackingSheets_(spreadsheet, verifiedUser, exportedDossier, me
       ? 'Resumen y Evidencia'
       : 'Etapa 0' + Number(lab01.currentStage || 1);
 
-  var preserveColsLab = meta.pdfUrl ? [8] : [8, 11];
-  if (!meta.completedAt && !lab01.completedAt) {
+  var preserveColsLab = lab01PdfUrl ? [8] : [8, 11];
+  if (!(meta.labId === 'lab-01' && meta.completedAt) && !lab01.completedAt) {
     preserveColsLab.push(10);
   }
 
@@ -1459,23 +1495,75 @@ function updateAllTrackingSheets_(spreadsheet, verifiedUser, exportedDossier, me
     1,
     verifiedUser.sub,
     3,
-    labCatalogEntry.number,
+    lab01Catalog.number,
     [
       sanitizeSheetText_(verifiedUser.sub),
       sanitizeSheetText_(studentDisplayName),
-      sanitizeSheetText_(labCatalogEntry.number),
-      sanitizeSheetText_(labCatalogEntry.name),
+      sanitizeSheetText_(lab01Catalog.number),
+      sanitizeSheetText_(lab01Catalog.name),
       sanitizeSheetText_(labStatusLabel),
       lab01Progress + '%',
       sanitizeSheetText_(currentStageLabel),
       exportedDossier.createdAt || nowIso,
       exportedDossier.updatedAt || nowIso,
-      meta.completedAt || lab01.completedAt || '',
-      meta.pdfUrl || '',
+      (meta.labId === 'lab-01' && meta.completedAt) || lab01.completedAt || '',
+      lab01PdfUrl,
       meta.jsonUrl || ''
     ],
     preserveColsLab
   );
+
+  // 2b. Pestaña LABORATORIOS — fila para Lab 02 si tiene actividad o entrega
+  var lab02HasActivity = Boolean(
+    lab02 && (
+      lab02Completed ||
+      lab02Progress > 0 ||
+      Number(lab02.currentStage || 1) > 1 ||
+      (lab02.stage01 && String(lab02.stage01.companyName || '').trim()) ||
+      meta.labId === 'lab-02'
+    )
+  );
+  if (lab02HasActivity) {
+    var lab02Catalog = LAB_CATALOG['lab-02'];
+    var lab02PdfUrl = meta.lab02PdfUrl || (meta.labId === 'lab-02' ? meta.pdfUrl : '') || '';
+    var lab02StatusLabel = lab02Completed
+      ? 'Completado'
+      : lab02Progress > 0 || Number(lab02.currentStage || 1) > 1
+        ? 'En progreso'
+        : 'Disponible';
+    var lab02StageLabel =
+      Number(lab02.currentStage || 1) === 6
+        ? 'Resumen y Evidencia'
+        : 'Etapa 0' + Number(lab02.currentStage || 1);
+
+    var preserveColsLab02 = lab02PdfUrl ? [8] : [8, 11];
+    if (!(meta.labId === 'lab-02' && meta.completedAt) && !(lab02 && lab02.completedAt)) {
+      preserveColsLab02.push(10);
+    }
+
+    upsertRowByCompositeKey_(
+      labsSheet,
+      1,
+      verifiedUser.sub,
+      3,
+      lab02Catalog.number,
+      [
+        sanitizeSheetText_(verifiedUser.sub),
+        sanitizeSheetText_(studentDisplayName),
+        sanitizeSheetText_(lab02Catalog.number),
+        sanitizeSheetText_(lab02Catalog.name),
+        sanitizeSheetText_(lab02StatusLabel),
+        lab02Progress + '%',
+        sanitizeSheetText_(lab02StageLabel),
+        exportedDossier.createdAt || nowIso,
+        exportedDossier.updatedAt || nowIso,
+        (meta.labId === 'lab-02' && meta.completedAt) || (lab02 && lab02.completedAt) || '',
+        lab02PdfUrl,
+        meta.jsonUrl || ''
+      ],
+      preserveColsLab02
+    );
+  }
 
   // 3. Pestaña INDICADORES (clave única en Columna 10: sub::lab-01::ind-X)
   var indicatorsSheet = spreadsheet.getSheetByName(KINO_CONFIG.SHEETS.INDICATORS);
@@ -1564,6 +1652,86 @@ function updateAllTrackingSheets_(spreadsheet, verifiedUser, exportedDossier, me
     ],
     []
   );
+
+  // 5. Pestaña RESULTADOS LABORATORIO 02 (clave única en Columna 12: ID del estudiante)
+  if (lab02HasActivity && lab02) {
+    var lab02Sheet = spreadsheet.getSheetByName(KINO_CONFIG.SHEETS.LAB02_RESULTS);
+    var l2s1 = lab02.stage01 || {};
+    var l2s2 = (lab02.stage02 && Array.isArray(lab02.stage02.paradigms)) ? lab02.stage02.paradigms : [];
+    var l2s3 = (lab02.stage03 && Array.isArray(lab02.stage03.priorityAlternatives)) ? lab02.stage03.priorityAlternatives : [];
+    var l2s4 = lab02.stage04 || {};
+    var l2s5 = lab02.stage05 || {};
+    var l2Econ = lab02Calc.economicValue || {};
+
+    var formatParadigmCell = function (p) {
+      if (!p || !p.currentParadigm) return '';
+      var tag = p.evidenceClassification === 'hecho_comprobado' ? 'Hecho comprobado' : 'Supuesto pendiente';
+      return '[' + tag + '] ' + p.currentParadigm;
+    };
+
+    var altsSummary = [];
+    for (var ai = 0; ai < l2s3.length; ai++) {
+      if (l2s3[ai] && l2s3[ai].alternative) {
+        altsSummary.push((ai + 1) + '. ' + l2s3[ai].alternative);
+      }
+    }
+
+    var benefitLabels = {
+      reduccion_costos: 'Reducción de costos',
+      liberacion_tiempo: 'Liberación de tiempo operativo',
+      incremento_ingresos: 'Incremento de ingresos'
+    };
+
+    var econValueCell = l2Econ.status === 'calculated' && l2Econ.totalPotentialValue !== null
+      ? '$' + Number(l2Econ.totalPotentialValue).toFixed(2)
+      : (l2s4.isBaselinePending ? 'Línea base pendiente' : '');
+
+    if (lab02Sheet) {
+      upsertRowBySingleKey_(
+        lab02Sheet,
+        12,
+        verifiedUser.sub,
+        [
+          sanitizeSheetText_(studentDisplayName),
+          sanitizeSheetText_(l2s1.companyName || orgName),
+          sanitizeSheetText_(l2s1.interventionArea || ''),
+          sanitizeSheetText_(Array.isArray(l2s1.competitiveAttributes) ? l2s1.competitiveAttributes.join(', ') : ''),
+          sanitizeSheetText_(formatParadigmCell(l2s2[0])),
+          sanitizeSheetText_(formatParadigmCell(l2s2[1])),
+          sanitizeSheetText_(altsSummary.join(' | ')),
+          sanitizeSheetText_(l2s4.indicatorName || ''),
+          sanitizeSheetText_(benefitLabels[l2s4.benefitType] || ''),
+          sanitizeSheetText_(econValueCell),
+          sanitizeSheetText_(l2s5.executiveOpportunityStatement || ''),
+          sanitizeSheetText_(verifiedUser.sub)
+        ],
+        []
+      );
+    }
+
+    // Registrar indicador económico de Lab 02 en pestaña INDICADORES si fue definido
+    if (l2s4.indicatorName && String(l2s4.indicatorName).trim()) {
+      var l2IndKey = verifiedUser.sub + '::lab-02::ind-valor';
+      upsertRowBySingleKey_(
+        indicatorsSheet,
+        10,
+        l2IndKey,
+        [
+          sanitizeSheetText_(studentDisplayName),
+          sanitizeSheetText_(l2s1.companyName || orgName),
+          'Laboratorio 02',
+          sanitizeSheetText_(l2s4.indicatorName),
+          sanitizeSheetText_(l2s4.isBaselinePending ? 'Pendiente de determinar' : (l2s4.currentSituation !== null && l2s4.currentSituation !== undefined ? String(l2s4.currentSituation) : '')),
+          sanitizeSheetText_(l2s4.proposedTarget !== null && l2s4.proposedTarget !== undefined ? String(l2s4.proposedTarget) : ''),
+          sanitizeSheetText_(l2s4.indicatorUnit || ''),
+          sanitizeSheetText_(l2Econ.summaryLabel || econValueCell),
+          sanitizeSheetText_(l2s4.baselinePendingPlan || l2s4.pendingAssumptions || ''),
+          sanitizeSheetText_(l2IndKey)
+        ],
+        []
+      );
+    }
+  }
 }
 
 /**
@@ -1983,5 +2151,4 @@ function guardarClientIdDeGoogle(clientId) {
   getScriptProps_().setProperty('GOOGLE_CLIENT_ID', String(clientId).trim());
   Logger.log('GOOGLE_CLIENT_ID guardado exitosamente.');
 }
-
 

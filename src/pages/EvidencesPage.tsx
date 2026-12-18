@@ -5,15 +5,37 @@ import { COURSE_CONFIG } from '../config/course';
 import { LAB01_RUBRIC, LAB01_RUBRIC_TOTAL } from '../config/rubric';
 import { useDossier } from '../db/DossierContext';
 import { validateLab01Completeness } from '../domain/calculations';
+import { getLab02FromDossier, validateLab02Completeness } from '../domain/lab02';
 import { downloadLab01Pdf } from '../pdf/generateLab01Pdf';
+import { downloadLab02Pdf } from '../pdf/generateLab02Pdf';
 
 export const EvidencesPage: React.FC = () => {
   const { dossier, exportCurrentDossierJson } = useDossier();
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [generatingLab02Pdf, setGeneratingLab02Pdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [lab02PdfError, setLab02PdfError] = useState<string | null>(null);
 
   const checklist = validateLab01Completeness(dossier.organizationProfile, dossier.labs.lab01);
   const isReady = checklist.missingItems.length === 0;
+  const lab02 = getLab02FromDossier(dossier);
+  const lab02Checklist = validateLab02Completeness(dossier.organizationProfile, lab02);
+  const isLab02Ready = lab02Checklist.missingItems.length === 0;
+
+  const handleDownloadLab02Pdf = async () => {
+    setGeneratingLab02Pdf(true);
+    setLab02PdfError(null);
+    try {
+      await downloadLab02Pdf(dossier);
+    } catch (err) {
+      console.error(err);
+      setLab02PdfError(
+        'Ocurrió un error al generar el reporte PDF del Laboratorio 02.'
+      );
+    } finally {
+      setGeneratingLab02Pdf(false);
+    }
+  };
 
   const handleDownloadPdf = async () => {
     setGeneratingPdf(true);
@@ -36,7 +58,7 @@ export const EvidencesPage: React.FC = () => {
           Evidencias y Criterios de Evaluación
         </h1>
         <p className="text-sm text-[#64748B]">
-          Descarga tus entregables del Laboratorio 01 y consulta la rúbrica oficial con la que el profesor evaluará tu trabajo.
+          Descarga tus entregables de los Laboratorios 01 y 02 y consulta los criterios de evaluación de cada módulo.
         </p>
       </header>
 
@@ -100,6 +122,49 @@ export const EvidencesPage: React.FC = () => {
             .
           </div>
         )}
+      </section>
+
+      {/* Entregables del Laboratorio 02 */}
+      <section className="executive-card p-6 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+          <div>
+            <h2 className="text-lg font-bold text-[#152B47]">
+              Laboratorio 02 — Transformación de paradigmas y valor competitivo
+            </h2>
+            <p className="text-xs text-[#64748B]">
+              Avance de completitud: <strong>{lab02.calculated.progressPercent}%</strong> ·{' '}
+              {isLab02Ready
+                ? 'Todas las etapas obligatorias están completas.'
+                : `Faltan ${lab02Checklist.missingItems.length} elemento(s) por completar.`}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => void handleDownloadLab02Pdf()}
+              disabled={generatingLab02Pdf}
+              className="btn-primary text-xs"
+            >
+              {generatingLab02Pdf ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              Descargar PDF Laboratorio 02
+            </button>
+            <Link to="/laboratorios/lab-02" className="btn-secondary text-xs">
+              Abrir Laboratorio 02
+            </Link>
+          </div>
+        </div>
+
+        {lab02PdfError && <p className="text-sm font-medium text-[#C24141]">{lab02PdfError}</p>}
+
+        <div className="rounded-lg border border-[#28649B]/30 bg-[#DCEAF5]/30 p-3.5 text-xs text-[#152B47] leading-relaxed">
+          <strong>Evaluación del Laboratorio 02 (5%):</strong> Se evalúa únicamente por{' '}
+          <strong>entrega completa / no entrega</strong>. No incluye tabla de rúbrica de puntos; la
+          rúbrica ponderada corresponde exclusivamente al proyecto final de consultoría (65%).
+        </div>
       </section>
 
       {/* Criterios de evaluación */}

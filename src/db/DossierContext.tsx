@@ -12,14 +12,26 @@ import type {
   CloudSyncStatus,
   SyncTriggerReason,
 } from '../types/cloud';
-import type { DossierRecord, Lab01Data, OrganizationProfile, SaveStatus } from '../types/dossier';
+import type {
+  DossierRecord,
+  Lab01Data,
+  Lab02Data,
+  OrganizationProfile,
+  SaveStatus,
+} from '../types/dossier';
 import { recalculateDossier, validateLab01Completeness } from '../domain/calculations';
+import {
+  getLab02FromDossier,
+  recalculateLab02,
+  validateLab02Completeness,
+} from '../domain/lab02';
 import {
   buildExportableJson,
   createEmptyDossier,
   parseAndMigrateImportedJson,
 } from '../domain/migrations';
 import { generateLab01PdfBlob } from '../pdf/generateLab01Pdf';
+import { generateLab02PdfBlob } from '../pdf/generateLab02Pdf';
 import {
   CloudServiceError,
   computeDossierContentFingerprint,
@@ -89,11 +101,13 @@ interface DossierContextValue {
   syncCloudNow: (reason: SyncTriggerReason) => Promise<boolean>;
   resolveCloudConflict: (choice: 'keep_local' | 'keep_cloud') => Promise<void>;
   finalizeLab01WithEvidence: () => Promise<FinalizeLabOutcome>;
+  finalizeLab02WithEvidence: () => Promise<FinalizeLabOutcome>;
   exportSpecificDossierJson: (targetDossier: DossierRecord, suffixLabel?: string) => void;
   // Acciones existentes conservadas al 100%
   updateOrganizationProfile: (patch: Partial<OrganizationProfile>) => void;
   updateProjectTitle: (title: string) => void;
   updateLab01: (updater: (prev: Lab01Data) => Lab01Data) => void;
+  updateLab02: (updater: (prev: Lab02Data) => Lab02Data) => void;
   flushSave: () => Promise<void>;
   switchMode: (targetMode: 'primary' | 'demo') => Promise<void>;
   resetDemo: () => Promise<void>;
@@ -542,6 +556,7 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
       };
 
       const lab01PdfMeta = cloudResponse.evidences.find((e) => e.labId === 'lab-01');
+      const lab02PdfMeta = cloudResponse.evidences.find((e) => e.labId === 'lab-02');
 
       // Caso 2: Navegador limpio / otra computadora sin datos locales -> restaurar automáticamente desde Google Drive
       if (!localHasData) {
@@ -569,6 +584,14 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 studentFolderName: savedCloudCopy.organizationProfile.studentName,
               }
             : prev.lab01CloudDelivery,
+          lab02CloudDelivery: lab02PdfMeta
+            ? {
+                deliveredAt: lab02PdfMeta.updatedAt,
+                pdfUrl: lab02PdfMeta.url,
+                jsonUrl: cloudResponse.jsonUrl ?? '',
+                studentFolderName: savedCloudCopy.organizationProfile.studentName,
+              }
+            : prev.lab02CloudDelivery,
         }));
         setCloudSyncStatus('synced');
         return;
@@ -594,6 +617,14 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 studentFolderName: cloudRecord.organizationProfile.studentName,
               }
             : prev.lab01CloudDelivery,
+          lab02CloudDelivery: lab02PdfMeta
+            ? {
+                deliveredAt: lab02PdfMeta.updatedAt,
+                pdfUrl: lab02PdfMeta.url,
+                jsonUrl: cloudResponse.jsonUrl ?? '',
+                studentFolderName: cloudRecord.organizationProfile.studentName,
+              }
+            : prev.lab02CloudDelivery,
         }));
         setCloudSyncStatus('synced');
         return;
@@ -945,6 +976,7 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
         ...prev,
         pendingCloudSync: true,
         lab01CloudDelivery: null,
+      lab02CloudDelivery: null,
       }));
       setCloudSyncStatus('offline_pending');
       return {
@@ -1004,6 +1036,7 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
         ...prev,
         pendingCloudSync: true,
         lab01CloudDelivery: null,
+      lab02CloudDelivery: null,
       }));
 
       if (err instanceof CloudServiceError) {
@@ -1034,6 +1067,171 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
         mode: 'cloud',
         error: fallbackMsg,
       };
+    }
+  }, [flushSave, isSessionExpired, persistCloudMetadata, persistNow]);
+
+  const finalizeLab02WithEvidence = useCallback(async (): Promise<FinalizeLabOutcome> => {
+    await flushSave();
+    const current = latestDossierRef.current;
+    const currentLab02 = getLab02FromDossier(current);
+    const checklist = validateLab02Completeness(current.organizationProfile, currentLab02);
+    if (checklist.missingItems.length > 0) {
+      return {
+        ok: false,
+        mode: 'local',
+        error: 'Completa todos los campos obligatorios antes de finalizar el Laboratorio 02.',
+      };
+    }
+
+    const completedAt = new Date().toISOString();
+    const completedLab02 = recalculateLab02(current.organizationProfile, {
+      ...currentLab02,
+      completed: true,
+      completedAt,
+      currentStage: 6,
+    });
+    const completedRecord = recalculateDossier({
+      ...current,
+      updatedAt: completedAt,
+      labs: {
+        ...current.labs,
+        additionalLabs: {
+          ...(current.labs.additionalLabs ?? {}),
+          'lab-02': completedLab02,
+        },
+      },
+    });
+
+    setDossier(completedRecord);
+    latestDossierRef.current = completedRecord;
+    await persistNow(completedRecord, { preserveUpdatedAt: true });
+
+    let pdfBlob: Blob;
+    try {
+      pdfBlob = await generateLab02PdfBlob(completedRecord);
+    } catch (err) {
+      console.error('Error al generar PDF de Lab 02 en finalización:', err);
+      return {
+        ok: false,
+        mode: 'local',
+        error:
+          'No fue posible generar el reporte ejecutivo PDF del Laboratorio 02. Revisa tus respuestas e intenta nuevamente.',
+      };
+    }
+
+    const session = authSessionRef.current;
+    const cfg = googleConfigRef.current;
+    const shouldSyncToCloud =
+      latestModeRef.current === 'primary' &&
+      completedRecord.id === 'primary' &&
+      Boolean(session) &&
+      isGoogleBackendConfigured(cfg);
+
+    if (!shouldSyncToCloud || !session) {
+      return { ok: true, mode: 'local' };
+    }
+
+    if (!session.authorized) {
+      return {
+        ok: false,
+        mode: 'cloud',
+        error:
+          'Tu correo aún no está autorizado por el profesor para almacenar evidencias en Google Drive. Tus datos quedaron guardados localmente.',
+      };
+    }
+
+    if (isSessionExpired(session)) {
+      setCloudSyncStatus('reauth_required');
+      return {
+        ok: false,
+        mode: 'cloud',
+        error:
+          'Tu sesión con Google expiró. Inicia sesión nuevamente y presiona Reintentar envío.',
+      };
+    }
+
+    if (!navigator.onLine) {
+      await persistCloudMetadata((prev) => ({
+        ...prev,
+        pendingCloudSync: true,
+        lab02CloudDelivery: null,
+      }));
+      setCloudSyncStatus('offline_pending');
+      return {
+        ok: false,
+        mode: 'cloud',
+        error:
+          'Sin conexión a internet. Tu Laboratorio 02 se guardó localmente, pero el PDF está pendiente de sincronizar con Google Drive.',
+      };
+    }
+
+    setCloudSyncStatus('syncing');
+    setCloudErrorMessage(null);
+
+    try {
+      const cloudResult = await finalizeStudentLabInCloud(
+        cfg.appsScriptUrl,
+        {
+          sessionToken: session.sessionToken,
+          idToken: session.idToken,
+        },
+        completedRecord,
+        'lab-02',
+        pdfBlob
+      );
+
+      if (!cloudResult.evidenceDelivered || !cloudResult.professorAccessConfirmed) {
+        throw new CloudServiceError(
+          'DELIVERY_NOT_CONFIRMED',
+          'El servidor no pudo confirmar el almacenamiento de Laboratorio 02.pdf en la carpeta del profesor.'
+        );
+      }
+
+      const fp = computeDossierContentFingerprint(completedRecord);
+      await persistCloudMetadata((prev) => ({
+        ...prev,
+        primaryOwnerGoogleSub: session.user.sub,
+        primaryOwnerEmail: session.user.email,
+        lastCloudSyncedAt: cloudResult.syncedAt,
+        lastSyncedFingerprint: fp,
+        pendingCloudSync: false,
+        lab02CloudDelivery: {
+          deliveredAt: cloudResult.completedAt,
+          pdfUrl: cloudResult.pdfUrl,
+          jsonUrl: cloudResult.jsonUrl,
+          studentFolderName: cloudResult.studentFolderName,
+        },
+      }));
+
+      setCloudSyncStatus('synced');
+      return { ok: true, mode: 'cloud', cloudResult };
+    } catch (err) {
+      await persistCloudMetadata((prev) => ({
+        ...prev,
+        pendingCloudSync: true,
+        lab02CloudDelivery: null,
+      }));
+
+      if (err instanceof CloudServiceError) {
+        if (err.errorCode === 'AUTH_EXPIRED' || err.errorCode === 'AUTH_REQUIRED') {
+          setCloudSyncStatus('reauth_required');
+        } else if (
+          err.errorCode === 'NETWORK_OFFLINE' ||
+          err.errorCode === 'NETWORK_TIMEOUT'
+        ) {
+          setCloudSyncStatus('offline_pending');
+        } else {
+          setCloudSyncStatus('sync_error');
+        }
+        setCloudErrorMessage(err.message);
+        return { ok: false, mode: 'cloud', error: err.message };
+      }
+
+      setCloudSyncStatus('sync_error');
+      const fallbackMsg =
+        'Falló la sincronización del Laboratorio 02 con Google Drive. Tus respuestas están seguras en este dispositivo; puedes reintentar el envío.';
+      setCloudErrorMessage(fallbackMsg);
+      return { ok: false, mode: 'cloud', error: fallbackMsg };
     }
   }, [flushSave, isSessionExpired, persistCloudMetadata, persistNow]);
 
@@ -1089,6 +1287,29 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [scheduleSave]
   );
 
+  const updateLab02 = useCallback(
+    (updater: (prev: Lab02Data) => Lab02Data) => {
+      setDossier((prev) => {
+        const currentLab02 = getLab02FromDossier(prev);
+        const nextLab02 = updater(currentLab02);
+        const next = recalculateDossier({
+          ...prev,
+          updatedAt: new Date().toISOString(),
+          labs: {
+            ...prev.labs,
+            additionalLabs: {
+              ...(prev.labs.additionalLabs ?? {}),
+              'lab-02': nextLab02,
+            },
+          },
+        });
+        scheduleSave(next);
+        return next;
+      });
+    },
+    [scheduleSave]
+  );
+
   const switchMode = useCallback(
     async (targetMode: 'primary' | 'demo') => {
       await flushSave();
@@ -1133,6 +1354,7 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
       lastSyncedFingerprint: null,
       pendingCloudSync: false,
       lab01CloudDelivery: null,
+      lab02CloudDelivery: null,
     }));
     if (mode === 'primary') {
       setDossier(fresh);
@@ -1265,10 +1487,12 @@ export const DossierProvider: React.FC<{ children: React.ReactNode }> = ({ child
         syncCloudNow,
         resolveCloudConflict,
         finalizeLab01WithEvidence,
+        finalizeLab02WithEvidence,
         exportSpecificDossierJson,
         updateOrganizationProfile,
         updateProjectTitle,
         updateLab01,
+        updateLab02,
         flushSave,
         switchMode,
         resetDemo,

@@ -11,6 +11,7 @@ import type {
   TeacherStudentDetailData,
 } from '../types/cloud';
 import { buildExportableJson } from '../domain/migrations';
+import { getLab02FromDossier, isLab02MeaningfullyPopulated } from '../domain/lab02';
 
 export class CloudServiceError extends Error {
   public readonly errorCode: string;
@@ -76,6 +77,19 @@ export async function blobToBase64(blob: Blob): Promise<string> {
  * para evitar solicitudes de red innecesarias y detectar conflictos reales entre versiones.
  */
 export function computeDossierContentFingerprint(dossier: DossierRecord): string {
+  const lab02 = getLab02FromDossier(dossier);
+  const normalizedAdditional: Record<string, unknown> = {
+    ...(dossier.labs.additionalLabs ?? {}),
+    'lab-02': {
+      currentStage: lab02.currentStage,
+      completed: lab02.completed,
+      stage01: lab02.stage01,
+      stage02: lab02.stage02,
+      stage03: lab02.stage03,
+      stage04: lab02.stage04,
+      stage05: lab02.stage05,
+    },
+  };
   const normalized = {
     projectTitle: dossier.projectTitle,
     completedLabIds: [...dossier.completedLabIds].sort(),
@@ -90,7 +104,7 @@ export function computeDossierContentFingerprint(dossier: DossierRecord): string
       stage05: dossier.labs.lab01.stage05,
       stage06: dossier.labs.lab01.stage06,
     },
-    additionalLabs: dossier.labs.additionalLabs,
+    additionalLabs: normalizedAdditional,
   };
   return JSON.stringify(normalized);
 }
@@ -108,10 +122,12 @@ export function isDossierMeaningfullyPopulated(dossier: DossierRecord): boolean 
       org.valueProposal.trim()
   );
   const lab01 = dossier.labs.lab01;
+  const lab02 = getLab02FromDossier(dossier);
   const hasLabProgress =
     lab01.completed ||
     lab01.calculated.progressPercent > 0 ||
     lab01.currentStage > 1 ||
+    isLab02MeaningfullyPopulated(lab02) ||
     dossier.completedLabIds.length > 0;
   return hasOrgData || hasLabProgress;
 }

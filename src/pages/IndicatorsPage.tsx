@@ -2,10 +2,14 @@ import React from 'react';
 import { Activity, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDossier } from '../db/DossierContext';
+import { getEconomicBenefitLabel, getLab02FromDossier } from '../domain/lab02';
+import { formatCurrencyMxn } from '../utils/formatters';
 
 export const IndicatorsPage: React.FC = () => {
   const { dossier } = useDossier();
   const lab01 = dossier.labs.lab01;
+  const lab02 = getLab02FromDossier(dossier);
+  const econ = lab02.calculated.economicValue;
   const indicators = lab01.stage06.indicators;
   const gaps = lab01.calculated.indicatorGaps;
   const selectedProblem = lab01.stage04.problems.find(
@@ -103,6 +107,58 @@ export const IndicatorsPage: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Indicador de valor económico potencial del Laboratorio 02 */}
+      <section className="executive-card p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#152B47]">
+              Indicador de valor económico potencial — Laboratorio 02
+            </h2>
+            <p className="text-xs text-[#64748B]">
+              Estimación preliminar (ex ante) vinculada con la Entrega 1.
+            </p>
+          </div>
+          <Link to="/laboratorios/lab-02?stage=4" className="btn-secondary text-xs">
+            Editar cálculo en Etapa 04
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div>
+            <dt className="text-[#64748B]">Indicador</dt>
+            <dd className="font-bold text-[#152B47] mt-0.5">
+              {lab02.stage04.indicatorName || 'Sin definir'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[#64748B]">Tipo de beneficio</dt>
+            <dd className="font-semibold text-[#152B47] mt-0.5">
+              {getEconomicBenefitLabel(lab02.stage04.benefitType)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[#64748B]">Situación actual → Meta</dt>
+            <dd className="font-semibold text-[#152B47] mt-0.5">
+              {lab02.stage04.isBaselinePending
+                ? 'Línea base pendiente'
+                : lab02.stage04.currentSituation !== null && lab02.stage04.proposedTarget !== null
+                  ? `${lab02.stage04.currentSituation} → ${lab02.stage04.proposedTarget} ${lab02.stage04.indicatorUnit}`
+                  : 'Pendiente'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[#64748B]">Valor económico potencial</dt>
+            <dd className="font-display text-base font-bold text-[#16835F] mt-0.5">
+              {econ.status === 'calculated'
+                ? formatCurrencyMxn(econ.totalPotentialValue)
+                : econ.status === 'pending_baseline'
+                  ? 'Pendiente de línea base'
+                  : '—'}
+            </dd>
+          </div>
+        </dl>
+      </section>
     </div>
   );
 };

@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Clock, FlaskConical, Lock } from 'lucide-react';
 import { LABS_CONFIG } from '../config/labs';
 import { useDossier } from '../db/DossierContext';
+import { getLab02FromDossier } from '../domain/lab02';
 
 export const LaboratoriesPage: React.FC = () => {
   const { dossier } = useDossier();
   const lab01 = dossier.labs.lab01;
+  const lab02 = getLab02FromDossier(dossier);
 
   return (
     <div className="space-y-6">
@@ -17,14 +19,21 @@ export const LaboratoriesPage: React.FC = () => {
         </h1>
         <p className="text-sm text-[#64748B]">
           Siete sesiones prácticas guiadas (35% de la calificación final; 5% cada laboratorio). Los
-          módulos 02 al 07 se habilitarán progresivamente sin afectar tu expediente guardado.
+          módulos 03 al 07 se habilitarán progresivamente sin afectar tu expediente guardado.
         </p>
       </header>
 
       <div className="grid grid-cols-1 gap-4">
         {LABS_CONFIG.map((lab) => {
           const isLab01 = lab.id === 'lab-01';
-          const isCompleted = isLab01 && lab01.completed;
+          const isLab02 = lab.id === 'lab-02';
+          const isCompleted =
+            (isLab01 && lab01.completed) || (isLab02 && lab02.completed);
+          const progressPercent = isLab01
+            ? lab01.calculated.progressPercent
+            : isLab02
+              ? lab02.calculated.progressPercent
+              : 0;
 
           return (
             <article
@@ -80,14 +89,14 @@ export const LaboratoriesPage: React.FC = () => {
                       <Link to={lab.route} className="btn-primary text-sm">
                         {isCompleted
                           ? 'Ver resumen o editar'
-                          : lab01.calculated.progressPercent > 0
+                          : progressPercent > 0
                             ? 'Continuar laboratorio'
-                            : 'Iniciar Laboratorio 01'}
+                            : `Iniciar Laboratorio ${lab.code}`}
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
-                      {isLab01 && (
+                      {(isLab01 || isLab02) && (
                         <span className="text-xs text-[#64748B]">
-                          Avance de etapas: {lab01.calculated.progressPercent}%
+                          Avance de etapas: {progressPercent}%
                         </span>
                       )}
                     </>

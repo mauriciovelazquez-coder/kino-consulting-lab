@@ -6,6 +6,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { OrganizationPage } from './pages/OrganizationPage';
 import { LaboratoriesPage } from './pages/LaboratoriesPage';
 import { Lab01Page } from './pages/Lab01Page';
+import { Lab02Page } from './pages/Lab02Page';
 import { ProjectPage } from './pages/ProjectPage';
 import { IndicatorsPage } from './pages/IndicatorsPage';
 import { EvidencesPage } from './pages/EvidencesPage';
@@ -37,6 +38,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/mi-organizacion" element={<OrganizationPage />} />
         <Route path="/laboratorios" element={<LaboratoriesPage />} />
         <Route path="/laboratorios/lab-01" element={<Lab01Page />} />
+        <Route path="/laboratorios/lab-02" element={<Lab02Page />} />
         <Route path="/proyecto" element={<ProjectPage />} />
         <Route path="/indicadores" element={<IndicatorsPage />} />
         <Route path="/evidencias" element={<EvidencesPage />} />

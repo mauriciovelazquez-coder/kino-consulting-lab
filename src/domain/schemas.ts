@@ -185,6 +185,113 @@ export const Lab01DataSchema = z.object({
   calculated: z.any().optional(),
 });
 
+export const CompetitiveAttributeSchema = z.enum([
+  'Calidad',
+  'Precio',
+  'Rapidez',
+  'Confiabilidad',
+  'Innovación',
+  'Servicio',
+  'Flexibilidad',
+  'Personalización',
+]);
+
+export const Unit2PerspectiveIdSchema = z.enum([
+  'calidad',
+  'reingenieria',
+  'geo_sui',
+  'bioinformacion',
+]);
+
+export const ParadigmRowSchema = z.object({
+  id: z.enum(['paradigm-1', 'paradigm-2']),
+  currentParadigm: z.string(),
+  whyItExists: z.string(),
+  competitiveConsequence: z.string(),
+  evidenceClassification: z.enum(['hecho_comprobado', 'supuesto_pendiente']),
+  availableEvidence: z.string(),
+  howToVerify: z.string(),
+});
+
+export const PerspectiveExplorationItemSchema = z.object({
+  id: Unit2PerspectiveIdSchema,
+  opportunity: z.string(),
+  notApplicable: z.boolean(),
+  notApplicableJustification: z.string(),
+});
+
+export const PriorityAlternativeRowSchema = z.object({
+  id: z.enum(['alt-1', 'alt-2']),
+  sourcePerspectiveId: z.union([Unit2PerspectiveIdSchema, z.literal('')]),
+  alternative: z.string(),
+  paradigmTransformed: z.string(),
+  competitiveAttribute: z.union([CompetitiveAttributeSchema, z.literal('')]),
+  potentialBenefit: z.string(),
+});
+
+export const Lab02DataSchema = z.object({
+  currentStage: z.union([
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+    z.literal(6),
+  ]),
+  completed: z.boolean(),
+  completedAt: z.union([z.string(), z.null()]),
+  timerSecondsElapsed: z.number().nonnegative(),
+  stage01: z.object({
+    syncedFromLab01: z.boolean(),
+    companyName: z.string(),
+    interventionArea: z.string(),
+    identifiedNeed: z.string(),
+    affectedCustomers: z.string(),
+    competitiveAttributes: z.array(CompetitiveAttributeSchema),
+    associatedIndicatorId: z.enum(['ind-1', 'ind-2', 'ind-3', 'manual', '']),
+    associatedIndicatorName: z.string(),
+    problemImpactOnCustomerValue: z.string(),
+  }),
+  stage02: z.object({
+    paradigms: z.tuple([ParadigmRowSchema, ParadigmRowSchema]),
+  }),
+  stage03: z.object({
+    perspectives: z.tuple([
+      PerspectiveExplorationItemSchema,
+      PerspectiveExplorationItemSchema,
+      PerspectiveExplorationItemSchema,
+      PerspectiveExplorationItemSchema,
+    ]),
+    priorityAlternatives: z.tuple([PriorityAlternativeRowSchema, PriorityAlternativeRowSchema]),
+  }),
+  stage04: z.object({
+    customerValue: z.string(),
+    competitiveValue: z.string(),
+    economicValueDescription: z.string(),
+    indicatorName: z.string(),
+    indicatorUnit: z.string(),
+    isBaselinePending: z.boolean(),
+    baselinePendingPlan: z.string(),
+    currentSituation: z.union([z.number().finite(), z.null()]),
+    proposedTarget: z.union([z.number().finite(), z.null()]),
+    direction: z.enum(['disminuir', 'aumentar']),
+    targetDate: z.string(),
+    benefitType: z.enum(['reduccion_costos', 'liberacion_tiempo', 'incremento_ingresos', '']),
+    unitEconomicValue: z.union([z.number().finite(), z.null()]),
+    unitEconomicLabel: z.string(),
+    periodCount: z.union([z.number().finite(), z.null()]),
+    periodUnit: z.string(),
+    pendingAssumptions: z.string(),
+  }),
+  stage05: z.object({
+    executiveOpportunityStatement: z.string(),
+    infoToValidateWithClient: z.string(),
+    aspectsForProposal: z.string(),
+    professionalResponsibility: z.string(),
+  }),
+  calculated: z.any().optional(),
+});
+
 export const ExportedDossierFileSchema = z.object({
   app: z.literal('kino-consulting-lab'),
   schemaVersion: z.number().int().min(1),

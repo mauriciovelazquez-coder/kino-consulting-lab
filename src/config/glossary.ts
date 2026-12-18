@@ -157,6 +157,78 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
       'Requiere aislar el efecto atribuible a la intervención y convertir las mejoras operativas en valor monetario defendible.',
     sourceRef: 'Phillips y Phillips (2016)',
   },
+  {
+    id: 'paralisis-paradigma',
+    term: 'Parálisis de paradigma',
+    definition:
+      'Rigidez conceptual mediante la cual una organización o individuo continúa aplicando un modelo mental exitoso en el pasado a pesar de que las condiciones del entorno cambiaron.',
+    consultingNote:
+      'En consultoría es un concepto heurístico (no un constructo clínico) útil para detonar el cuestionamiento de rutinas; debe complementarse con evidencia de sesgos cognitivos e inercia organizacional.',
+    sourceRef: 'Barker (1992); Kahneman (2011)',
+  },
+  {
+    id: 'inercia-organizacional',
+    term: 'Inercia organizacional',
+    definition:
+      'Tendencia estructural de las organizaciones a reproducir rutinas, reglas, asignaciones de recursos y arreglos de poder existentes, lo que desacelera su adaptación frente a cambios externos.',
+    consultingNote:
+      'Identifica si un supuesto se mantiene por incentivos, controles heredados, costos hundidos o costumbre operativa.',
+    sourceRef: 'Hannan y Freeman (1984)',
+  },
+  {
+    id: 'aprendizaje-doble-ciclo',
+    term: 'Aprendizaje de doble ciclo',
+    definition:
+      'Proceso de aprendizaje organizacional que no solo corrige errores dentro de las reglas vigentes (ciclo simple), sino que cuestiona y modifica los supuestos, normas y políticas subyacentes.',
+    consultingNote:
+      'Base científica para pasar de resolver síntomas aislados a transformar paradigmas que limitan la competitividad.',
+    sourceRef: 'Argyris y Schön (1978)',
+  },
+  {
+    id: 'reingenieria-procesos',
+    term: 'Reingeniería de procesos (BPR)',
+    definition:
+      'Rediseño radical y de extremo a extremo de los procesos clave de negocio para lograr mejoras sustanciales en desempeño (calidad, costo, tiempo y servicio), a diferencia de ajustes incrementales.',
+    consultingNote:
+      'Evalúa qué sucedería si el proceso se diseñara desde cero considerando capacidades digitales y necesidades actuales del cliente.',
+    sourceRef: 'Hammer y Champy (1993); Milani y Lashkevich (2025)',
+  },
+  {
+    id: 'geo',
+    term: 'GEO (Generative Engine Optimization)',
+    definition:
+      'Evolución del SEO que optimiza la información y contenidos verificables de una organización (estructura semántica clara, datos concretos y fuentes autorizadas) para ser comprendidos, seleccionados y citados por motores de búsqueda generativos e IA.',
+    consultingNote:
+      'Transforma cómo la organización estructura su información detrás de escena para ganar visibilidad y credibilidad en ChatGPT, Gemini, Perplexity y AI Overviews.',
+    sourceRef: 'Aggarwal et al. (2024)',
+  },
+  {
+    id: 'sui',
+    term: 'SUI (Search User Interface)',
+    definition:
+      'Interfaz de Usuario de Búsqueda que evoluciona desde cajas de búsqueda rígidas por palabras clave hacia experiencias conversacionales e híbridas basadas en intenciones, exploración no lineal y respuestas visuales dinámicas.',
+    consultingNote:
+      'Transforma cómo consulta y visualiza la información el cliente, reduciendo la carga cognitiva y facilitando su decisión.',
+    sourceRef: 'Hearst (2009)',
+  },
+  {
+    id: 'bioinformatica',
+    term: 'Bioinformación y bioinformática',
+    definition:
+      'Disciplina que integra métodos computacionales, estadísticos e inteligencia artificial para analizar grandes volúmenes de datos biológicos y científicos, abriendo fronteras de innovación tecnológica.',
+    consultingNote:
+      'Úsala como lente de exploración diferenciando rigurosamente hallazgos científicos medidos de expectativas comerciales no validadas.',
+    sourceRef: 'Luscombe, Greenbaum y Gerstein (2001)',
+  },
+  {
+    id: 'valor-economico-potencial',
+    term: 'Valor económico potencial',
+    definition:
+      'Estimación preliminar (ex ante) del beneficio monetario atribuible a una mejora esperada: Mejora estimada × Valor económico unitario × Periodo analizado.',
+    consultingNote:
+      'Distingue claramente entre reducción de costos, liberación de tiempo operativo e incremento de ingresos; no los contabilices dos veces ni los presentes como resultados garantizados.',
+    sourceRef: 'Phillips y Phillips (2016); Boardman et al. (2018)',
+  },
 ];
 
 export const BIBLIOGRAPHIC_REFERENCES: BibliographicReference[] = [
@@ -218,6 +290,60 @@ export const BIBLIOGRAPHIC_REFERENCES: BibliographicReference[] = [
     citation:
       'Boardman, A. E., Greenberg, D. H., Vining, A. R., & Weimer, D. L. (2018). Cost-Benefit Analysis: Concepts and Practice (5th ed.). Cambridge University Press.',
     topic: 'Evaluación económica y análisis costo-beneficio',
+  },
+  {
+    id: 'argyris-schon-1978',
+    citation:
+      'Argyris, C., & Schön, D. A. (1978). Organizational Learning: A Theory of Action Perspective. Addison-Wesley.',
+    topic: 'Aprendizaje de doble ciclo y cuestionamiento de supuestos',
+  },
+  {
+    id: 'barker-1992',
+    citation:
+      'Barker, J. A. (1992). Future Edge: Discovering the New Paradigms of Success. William Morrow.',
+    topic: 'Parálisis de paradigma y cambio de reglas competitivas',
+  },
+  {
+    id: 'hannan-freeman-1984',
+    citation:
+      'Hannan, M. T., & Freeman, J. (1984). Structural Inertia and Organizational Change. American Sociological Review, 49(2), 149–164.',
+    topic: 'Inercia organizacional y resistencia estructural',
+  },
+  {
+    id: 'kahneman-2011',
+    citation:
+      'Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux.',
+    topic: 'Sesgos cognitivos en la toma de decisiones',
+  },
+  {
+    id: 'hammer-champy-1993',
+    citation:
+      'Hammer, M., & Champy, J. (1993). Reengineering the Corporation: A Manifesto for Business Revolution. HarperBusiness.',
+    topic: 'Reingeniería radical de procesos (BPR)',
+  },
+  {
+    id: 'milani-lashkevich-2025',
+    citation:
+      'Milani, F., & Lashkevich, K. (2025). Business Process Reengineering and Redesign Perspectives in Contemporary Process Management. Business Process Management literature.',
+    topic: 'Rediseño contemporáneo de procesos de extremo a extremo',
+  },
+  {
+    id: 'aggarwal-2024',
+    citation:
+      'Aggarwal, P., Murahari, V., Rajpurohit, T., Kalyan, A., Narasimhan, K., & Deshpande, A. (2024). GEO: Generative Engine Optimization. Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining.',
+    topic: 'Optimización para motores generativos (GEO)',
+  },
+  {
+    id: 'hearst-2009',
+    citation:
+      'Hearst, M. A. (2009). Search User Interfaces. Cambridge University Press.',
+    topic: 'Diseño de interfaces de usuario de búsqueda (SUI)',
+  },
+  {
+    id: 'luscombe-2001',
+    citation:
+      'Luscombe, N. M., Greenbaum, D., & Gerstein, M. (2001). What is bioinformatics? A proposed definition and overview of the field. Methods of Information in Medicine, 40(4), 346–358.',
+    topic: 'Bioinformación y bioinformática computacional',
   },
 ];
 

@@ -16,6 +16,7 @@ import {
 import { COURSE_CONFIG } from '../config/course';
 import { LABS_CONFIG } from '../config/labs';
 import { useDossier } from '../db/DossierContext';
+import { getLab02FromDossier } from '../domain/lab02';
 import type { LabStatus } from '../types/dossier';
 import { formatDateTimeEsMx } from '../utils/formatters';
 
@@ -55,6 +56,7 @@ export const DashboardPage: React.FC = () => {
     openAccessModal,
   } = useDossier();
   const lab01 = dossier.labs.lab01;
+  const lab02 = getLab02FromDossier(dossier);
   const completedCount = dossier.completedLabIds.length;
   const pendingCount = LABS_CONFIG.length - completedCount;
 
@@ -64,12 +66,20 @@ export const DashboardPage: React.FC = () => {
       ? 'en_progreso'
       : 'disponible';
 
-  const generatedEvidencesCount = lab01.completed ? 1 : 0;
+  const lab02Status: LabStatus = lab02.completed
+    ? 'completado'
+    : lab02.calculated.progressPercent > 0 || lab02.currentStage > 1
+      ? 'en_progreso'
+      : 'disponible';
+
+  const generatedEvidencesCount = (lab01.completed ? 1 : 0) + (lab02.completed ? 1 : 0);
+  const partialProgress =
+    (!lab01.completed ? lab01.calculated.progressPercent / 100 : 0) +
+    (!lab02.completed ? lab02.calculated.progressPercent / 100 : 0);
   const overallProgressPercent = Math.round(
-    ((completedCount + (!lab01.completed ? lab01.calculated.progressPercent / 100 : 0)) /
-      LABS_CONFIG.length) *
-      100
+    ((completedCount + partialProgress) / LABS_CONFIG.length) * 100
   );
+  const continueLabRoute = lab01.completed ? '/laboratorios/lab-02' : '/laboratorios/lab-01';
 
   return (
     <div className="space-y-8">
@@ -91,7 +101,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link to="/laboratorios/lab-01" className="btn-primary px-5 py-3 text-sm tracking-wide">
+            <Link to={continueLabRoute} className="btn-primary px-5 py-3 text-sm tracking-wide">
               <PlayCircle className="h-4 w-4" aria-hidden="true" />
               CONTINUAR MI LABORATORIO
             </Link>
@@ -258,7 +268,18 @@ export const DashboardPage: React.FC = () => {
         <ol className="space-y-3">
           {LABS_CONFIG.map((lab) => {
             const effectiveStatus: LabStatus =
-              lab.id === 'lab-01' ? lab01Status : lab.defaultStatus;
+              lab.id === 'lab-01'
+                ? lab01Status
+                : lab.id === 'lab-02'
+                  ? lab02Status
+                  : lab.defaultStatus;
+            const labProgressPercent =
+              lab.id === 'lab-01'
+                ? lab01.calculated.progressPercent
+                : lab.id === 'lab-02'
+                  ? lab02.calculated.progressPercent
+                  : 0;
+            const isCompleted = effectiveStatus === 'completado';
             const badge = getLabStatusBadge(effectiveStatus);
 
             return (
@@ -300,7 +321,7 @@ export const DashboardPage: React.FC = () => {
                       </div>
                       <p className="text-xs text-[#64748B]">
                         {lab.enabled
-                          ? `${lab.title} · Duración sugerida: ${lab.durationMinutes} min · Avance actual: ${lab01.calculated.progressPercent}%`
+                          ? `${lab.title} · Duración sugerida: ${lab.durationMinutes} min · Avance actual: ${labProgressPercent}%`
                           : 'Nombre provisional · Módulo bloqueado y preparado para futura sesión sin pérdida de datos.'}
                       </p>
                     </div>
@@ -309,7 +330,7 @@ export const DashboardPage: React.FC = () => {
                   <div className="shrink-0">
                     {lab.enabled ? (
                       <Link to={lab.route} className="btn-accent text-xs py-2 px-3.5">
-                        {lab01.completed ? 'Revisar o editar' : 'Abrir Laboratorio 01'}
+                        {isCompleted ? 'Revisar o editar' : `Abrir Laboratorio ${lab.code}`}
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     ) : (

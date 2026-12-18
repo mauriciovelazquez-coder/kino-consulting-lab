@@ -245,3 +245,120 @@ export interface ExportedDossierFile {
 }
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+
+/* ==================== LABORATORIO 02 ==================== */
+
+export type CompetitiveAttribute =
+  | 'Calidad'
+  | 'Precio'
+  | 'Rapidez'
+  | 'Confiabilidad'
+  | 'Innovación'
+  | 'Servicio'
+  | 'Flexibilidad'
+  | 'Personalización';
+
+export type EvidenceClassification = 'hecho_comprobado' | 'supuesto_pendiente';
+
+export interface ParadigmRow {
+  id: 'paradigm-1' | 'paradigm-2';
+  currentParadigm: string;
+  whyItExists: string;
+  competitiveConsequence: string;
+  evidenceClassification: EvidenceClassification;
+  availableEvidence: string;
+  howToVerify: string;
+}
+
+export type Unit2PerspectiveId = 'calidad' | 'reingenieria' | 'geo_sui' | 'bioinformacion';
+
+export interface PerspectiveExplorationItem {
+  id: Unit2PerspectiveId;
+  opportunity: string;
+  notApplicable: boolean;
+  notApplicableJustification: string;
+}
+
+export interface PriorityAlternativeRow {
+  id: 'alt-1' | 'alt-2';
+  sourcePerspectiveId: Unit2PerspectiveId | '';
+  alternative: string;
+  paradigmTransformed: string;
+  competitiveAttribute: CompetitiveAttribute | '';
+  potentialBenefit: string;
+}
+
+export type EconomicBenefitType =
+  | 'reduccion_costos'
+  | 'liberacion_tiempo'
+  | 'incremento_ingresos'
+  | '';
+
+export type ValueImprovementDirection = 'disminuir' | 'aumentar';
+
+export interface EconomicValueCalculation {
+  status: 'calculated' | 'pending_baseline' | 'incomplete' | 'invalid_direction';
+  estimatedImprovementPerPeriod: number | null;
+  valuePerPeriod: number | null;
+  totalPotentialValue: number | null;
+  summaryLabel: string;
+}
+
+export interface Lab02Data {
+  currentStage: 1 | 2 | 3 | 4 | 5 | 6; // 6 representa la pantalla final de resumen y evidencia
+  completed: boolean;
+  completedAt: string | null;
+  timerSecondsElapsed: number;
+  stage01: {
+    syncedFromLab01: boolean;
+    companyName: string;
+    interventionArea: string;
+    identifiedNeed: string;
+    affectedCustomers: string;
+    competitiveAttributes: CompetitiveAttribute[];
+    associatedIndicatorId: 'ind-1' | 'ind-2' | 'ind-3' | 'manual' | '';
+    associatedIndicatorName: string;
+    problemImpactOnCustomerValue: string;
+  };
+  stage02: {
+    paradigms: [ParadigmRow, ParadigmRow];
+  };
+  stage03: {
+    perspectives: [
+      PerspectiveExplorationItem,
+      PerspectiveExplorationItem,
+      PerspectiveExplorationItem,
+      PerspectiveExplorationItem,
+    ];
+    priorityAlternatives: [PriorityAlternativeRow, PriorityAlternativeRow];
+  };
+  stage04: {
+    customerValue: string;
+    competitiveValue: string;
+    economicValueDescription: string;
+    indicatorName: string;
+    indicatorUnit: string;
+    isBaselinePending: boolean;
+    baselinePendingPlan: string;
+    currentSituation: number | null;
+    proposedTarget: number | null;
+    direction: ValueImprovementDirection;
+    targetDate: string;
+    benefitType: EconomicBenefitType;
+    unitEconomicValue: number | null;
+    unitEconomicLabel: string;
+    periodCount: number | null;
+    periodUnit: string;
+    pendingAssumptions: string;
+  };
+  stage05: {
+    executiveOpportunityStatement: string;
+    infoToValidateWithClient: string;
+    aspectsForProposal: string;
+    professionalResponsibility: string;
+  };
+  calculated: {
+    economicValue: EconomicValueCalculation;
+    progressPercent: number;
+  };
+}

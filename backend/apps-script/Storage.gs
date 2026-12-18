@@ -444,6 +444,7 @@ function handleSyncStudentDossier_(authContext, payload) {
 
   // Conservar vínculo al PDF si ya existe en la carpeta del estudiante
   var existingPdfUrl = findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-01');
+  var existingLab02PdfUrl = findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-02');
   var jsonUrl = 'https://drive.google.com/file/d/' + jsonFile.getId() + '/view';
 
   // Respaldo espejo en "Base de datos de laboratorios" indexado por sub único
@@ -456,7 +457,9 @@ function handleSyncStudentDossier_(authContext, payload) {
   updateAllTrackingSheets_(infra.spreadsheet, authContext.user, enrichedExport, {
     labId: 'lab-01',
     jsonUrl: jsonUrl,
-    pdfUrl: existingPdfUrl
+    pdfUrl: existingPdfUrl,
+    lab01PdfUrl: existingPdfUrl,
+    lab02PdfUrl: existingLab02PdfUrl
   });
 
   return {
@@ -522,6 +525,15 @@ function handleFinalizeStudentLab_(authContext, payload) {
     dossier.labs.lab01.completed = true;
     dossier.labs.lab01.completedAt = completedAt;
   }
+  if (labId === 'lab-02' && dossier.labs) {
+    if (!dossier.labs.additionalLabs) {
+      dossier.labs.additionalLabs = {};
+    }
+    if (dossier.labs.additionalLabs['lab-02']) {
+      dossier.labs.additionalLabs['lab-02'].completed = true;
+      dossier.labs.additionalLabs['lab-02'].completedAt = completedAt;
+    }
+  }
   var completedLabIds = Array.isArray(dossier.completedLabIds) ? dossier.completedLabIds.slice() : [];
   if (completedLabIds.indexOf(labId) === -1) {
     completedLabIds.push(labId);
@@ -564,10 +576,14 @@ function handleFinalizeStudentLab_(authContext, payload) {
   maybeSaveVersionHistory_(infra, folderCtx, jsonString, 'finalize', labId, pdfBytes);
 
   // 4. Actualizar base de datos de seguimiento en Google Sheets
+  var lab01ExistingUrl = labId === 'lab-01' ? pdfUrl : findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-01');
+  var lab02ExistingUrl = labId === 'lab-02' ? pdfUrl : findExistingLabPdfUrl_(folderCtx.studentFolder, 'lab-02');
   updateAllTrackingSheets_(infra.spreadsheet, authContext.user, enrichedExport, {
     labId: labId,
     jsonUrl: jsonUrl,
     pdfUrl: pdfUrl,
+    lab01PdfUrl: lab01ExistingUrl,
+    lab02PdfUrl: lab02ExistingUrl,
     completedAt: completedAt
   });
 

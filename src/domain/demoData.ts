@@ -14,7 +14,7 @@ export function createDemoDossier(): DossierRecord {
     projectTitle: 'Diagnóstico de Competitividad — Instituto Tecnológico del Desierto (Demo)',
     createdAt: now,
     updatedAt: now,
-    completedLabIds: ['lab-01'],
+    completedLabIds: ['lab-01', 'lab-02'],
     organizationProfile: {
       studentName: 'Sofía Mendoza Morales (Demo)',
       organizationName: 'Instituto Tecnológico del Desierto, A.C.',
@@ -282,7 +282,156 @@ export function createDemoDossier(): DossierRecord {
           progressPercent: 100,
         },
       },
-      additionalLabs: {},
+      additionalLabs: {
+        'lab-02': {
+          currentStage: 6,
+          completed: true,
+          completedAt: now,
+          timerSecondsElapsed: 1620,
+          stage01: {
+            syncedFromLab01: true,
+            companyName: 'Instituto Tecnológico del Desierto, A.C.',
+            interventionArea: 'Admisiones y Control Escolar',
+            identifiedNeed:
+              'Demora en el proceso de inscripción (4.5 días hábiles frente a un compromiso de 2 días) y abandono del 24% de expedientes iniciados.',
+            affectedCustomers:
+              'Aspirantes adultos trabajadores, estudiantes de nuevo ingreso y asesores de admisiones (clientes internos).',
+            competitiveAttributes: ['Rapidez', 'Servicio', 'Confiabilidad'],
+            associatedIndicatorId: 'ind-1',
+            associatedIndicatorName: 'Tiempo promedio de inscripción (días hábiles)',
+            problemImpactOnCustomerValue:
+              'Cuando el aspirante espera más de 48 horas sin confirmación ni claridad sobre su documentación, percibe desorganización y elige alternativas en línea que resuelven la inscripción el mismo día.',
+          },
+          stage02: {
+            paradigms: [
+              {
+                id: 'paradigm-1',
+                currentParadigm:
+                  'Cada área debe volver a capturar y validar manualmente en su propio formato los documentos del aspirante.',
+                whyItExists:
+                  'Se heredó del esquema presencial en papel donde Admisiones y Control Escolar funcionaban como departamentos separados por control interno.',
+                competitiveConsequence:
+                  'Duplica el trabajo operativo, prolonga la matrícula a 4.5 días hábiles y eleva la probabilidad de errores tipográficos y devoluciones.',
+                evidenceClassification: 'hecho_comprobado',
+                availableEvidence:
+                  'Bitácora de incidencias y correos internos del último periodo que documentan recaptura manual entre áreas.',
+                howToVerify:
+                  'Mapear una muestra de 60 expedientes semanales midiendo cuántas veces se ingresan los mismos campos en sistemas distintos.',
+              },
+              {
+                id: 'paradigm-2',
+                currentParadigm:
+                  'El aspirante adulto prefiere acudir en persona o esperar confirmación por correo durante horario de oficina.',
+                whyItExists:
+                  'Creencia histórica del equipo directivo basada en el perfil de matrícula anterior a la expansión de programas híbridos.',
+                competitiveConsequence:
+                  'Limita la respuesta fuera de horario laboral y provoca que prospectos con turnos rotativos abandonen antes de pagar.',
+                evidenceClassification: 'supuesto_pendiente',
+                availableEvidence:
+                  'Comentarios informales de asesores comerciales; no existe encuesta estructurada reciente de preferencia de canal.',
+                howToVerify:
+                  'Aplicar una encuesta breve a 80 aspirantes (inscritos y no inscritos) sobre canales preferidos y revisar horas pico de solicitudes.',
+              },
+            ],
+          },
+          stage03: {
+            perspectives: [
+              {
+                id: 'calidad',
+                opportunity:
+                  'Aplicar principios Lean para estandarizar una sola lista de verificación digital y eliminar retrabajos entre Admisiones y Control Escolar, involucrando al personal operativo en un ambiente de seguridad psicológica.',
+                notApplicable: false,
+                notApplicableJustification: '',
+              },
+              {
+                id: 'reingenieria',
+                opportunity:
+                  'Rediseñar de extremo a extremo el flujo de inscripción bajo el principio de captura única desde el primer contacto del aspirante hasta la matrícula confirmada.',
+                notApplicable: false,
+                notApplicableJustification: '',
+              },
+              {
+                id: 'geo_sui',
+                opportunity:
+                  'Estructurar requisitos, costos, fechas y respuestas frecuentes con datos verificables (GEO) y ofrecer una interfaz de consulta conversacional e híbrida (SUI) para reducir dudas repetitivas antes y durante la inscripción.',
+                notApplicable: false,
+                notApplicableJustification: '',
+              },
+              {
+                id: 'bioinformacion',
+                opportunity: '',
+                notApplicable: true,
+                notApplicableJustification:
+                  'El reto actual se centra en flujos administrativos de inscripción y experiencia de servicio educativo; los métodos de bioinformación y análisis de datos biológicos no tienen aplicación directa en este proceso.',
+              },
+            ],
+            priorityAlternatives: [
+              {
+                id: 'alt-1',
+                sourcePerspectiveId: 'reingenieria',
+                alternative: 'Flujo digital de inscripción con captura única y validación concurrente.',
+                paradigmTransformed: 'Doble captura secuencial entre Admisiones y Control Escolar.',
+                competitiveAttribute: 'Rapidez',
+                potentialBenefit:
+                  'Reducir el ciclo de inscripción de 4.5 a 2 días hábiles y disminuir devoluciones de expedientes.',
+              },
+              {
+                id: 'alt-2',
+                sourcePerspectiveId: 'geo_sui',
+                alternative:
+                  'Guía de requisitos estructurada (GEO) con asistente híbrido de consulta de trámites (SUI).',
+                paradigmTransformed: 'Atención reactiva dependiente de horario de oficina.',
+                competitiveAttribute: 'Servicio',
+                potentialBenefit:
+                  'Permitir al aspirante resolver dudas 24/7 con información oficial y reducir abandono por incertidumbre.',
+              },
+            ],
+          },
+          stage04: {
+            customerValue:
+              'Confirmación clara de requisitos y matrícula en menos de 48 horas, sin entregas duplicadas de documentos ni traslados innecesarios.',
+            competitiveValue:
+              'Igualar o superar la agilidad de universidades 100% en línea conservando el acompañamiento personalizado y el prestigio regional.',
+            economicValueDescription:
+              'Recuperación de horas administrativas dedicadas a correcciones y captura duplicada, junto con menor pérdida de prospectos en el embudo.',
+            indicatorName: 'Expedientes con retrabajo por captura duplicada (mensual)',
+            indicatorUnit: 'expedientes/mes',
+            isBaselinePending: false,
+            baselinePendingPlan: '',
+            currentSituation: 120,
+            proposedTarget: 40,
+            direction: 'disminuir',
+            targetDate: '2027-06-30',
+            benefitType: 'reduccion_costos',
+            unitEconomicValue: 250,
+            unitEconomicLabel: 'MXN por expediente corregido',
+            periodCount: 6,
+            periodUnit: 'meses',
+            pendingAssumptions:
+              'Confirmar mediante muestreo real el volumen mensual exacto de expedientes reprocesados, el costo hora-persona de revisión y que no se dupliquen beneficios con ingresos por matrícula retenida.',
+          },
+          stage05: {
+            executiveOpportunityStatement:
+              'Ayudar a Instituto Tecnológico del Desierto, A.C. a fortalecer su competitividad mediante rapidez, servicio y confiabilidad, cuestionando "cada área debe volver a capturar y validar manualmente los documentos del aspirante" y buscando alcanzar 40 expedientes/mes con retrabajo (y ciclo de 2 días hábiles) para 2027-06-30, con un valor económico potencial de $120,000 en 6 meses.',
+            infoToValidateWithClient:
+              'Confirmar con Admisiones y Control Escolar la línea base exacta de retrabajos, el tiempo real por etapa del trámite, la normativa documental obligatoria y las preferencias de canal de los aspirantes.',
+            aspectsForProposal:
+              'Alcance del diagnóstico formal, cronograma de entrevistas y muestreo, entregables de análisis costo-beneficio y ROI de las dos alternativas, requerimientos de capacitación y riesgos de implementación.',
+            professionalResponsibility:
+              'Presentar estimaciones económicas como proyecciones ex ante sustentadas en supuestos explícitos, no prometer resultados garantizados antes del diagnóstico y proteger la confidencialidad de los datos estudiantiles.',
+          },
+          calculated: {
+            economicValue: {
+              status: 'incomplete',
+              estimatedImprovementPerPeriod: null,
+              valuePerPeriod: null,
+              totalPotentialValue: null,
+              summaryLabel: '',
+            },
+            progressPercent: 100,
+          },
+        },
+      },
     },
   };
 

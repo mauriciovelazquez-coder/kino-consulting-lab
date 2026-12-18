@@ -8,6 +8,7 @@ export interface ProjectDeliveryConfig {
   isoDate?: string;
   isDateConfigurable?: boolean;
   linkedLabId?: string;
+  linkedLabIds?: string[];
 }
 
 export const COURSE_CONFIG = {
@@ -34,11 +35,12 @@ export const PROJECT_DELIVERIES: ProjectDeliveryConfig[] = [
     number: 1,
     title: 'Entrega 1: Presentación de la propuesta',
     description:
-      'Definición de la organización cliente, posicionamiento competitivo preliminar, problema priorizado, indicadores iniciales y planteamiento ejecutivo del diagnóstico.',
+      'Presentación de la propuesta de consultoría basada en valor: organización cliente, posicionamiento competitivo, reto priorizado, paradigmas limitantes, valor potencial estimado e indicadores preliminares (vinculada a los Laboratorios 01 y 02).',
     weightPercent: 15,
     dateLabel: '7 de enero de 2027',
     isoDate: '2027-01-07',
     linkedLabId: 'lab-01',
+    linkedLabIds: ['lab-01', 'lab-02'],
   },
   {
     id: 'entrega-2',

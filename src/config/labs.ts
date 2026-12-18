@@ -46,18 +46,19 @@ export const LABS_CONFIG: LabDefinition[] = [
     id: 'lab-02',
     number: 2,
     code: '02',
-    shortTitle: 'Paradigmas organizacionales',
-    title: 'Paradigmas organizacionales (provisional)',
-    isProvisionalTitle: true,
-    enabled: false,
-    defaultStatus: 'proximamente',
+    shortTitle: 'Transformación de paradigmas y valor competitivo',
+    title: 'Transformación de paradigmas y generación de valor competitivo',
+    isProvisionalTitle: false,
+    enabled: true,
+    defaultStatus: 'disponible',
     durationMinutes: 35,
     weightPercent: 5,
     modality: 'Individual, práctica guiada',
-    deliverable: 'Análisis de paradigma dominante y brechas culturales',
+    deliverable: 'Reporte ejecutivo de consultoría en PDF (entrega completa = 5%)',
     objective:
-      'Módulo reservado para la Sesión 02. Se habilitará en una actualización posterior manteniendo intacto tu expediente.',
-    route: '/laboratorios',
+      'Identificar los paradigmas que limitan la competitividad de una organización, explorar alternativas para cuestionarlos y estimar el valor potencial que una intervención de consultoría podría generar para la empresa y sus clientes.',
+    route: '/laboratorios/lab-02',
+    linkedDeliveryId: 'entrega-1',
   },
   {
     id: 'lab-03',
@@ -196,5 +197,59 @@ export const LAB01_STAGES: LabStageConfig[] = [
     title: 'Etapa 06 — Reto de consultoría',
     recommendedMinutes: 8,
     detonatingQuestion: '¿Cómo demostrarías que existe el problema y que posteriormente ha mejorado?',
+  },
+];
+
+export const COMPETITIVENESS_OFFICIAL_DEFINITION =
+  'La capacidad de una empresa de ofrecer características diferenciadoras y valoradas por sus clientes, que hacen que la elijan frente a otras alternativas.';
+
+export interface Lab02StageConfig {
+  stageNumber: 1 | 2 | 3 | 4 | 5;
+  shortName: string;
+  title: string;
+  recommendedMinutes: number;
+  detonatingQuestion: string;
+}
+
+export const LAB02_STAGES: Lab02StageConfig[] = [
+  {
+    stageNumber: 1,
+    shortName: 'Reto competitivo',
+    title: 'Etapa 01 — El reto competitivo de la empresa',
+    recommendedMinutes: 5,
+    detonatingQuestion:
+      '¿Cómo afecta el problema identificado a las características que los clientes valoran de la empresa?',
+  },
+  {
+    stageNumber: 2,
+    shortName: 'Paradigmas actuales',
+    title: 'Etapa 02 — Identificación de los paradigmas',
+    recommendedMinutes: 7,
+    detonatingQuestion:
+      '¿Qué supuestos o formas tradicionales de trabajar limitan hoy la competitividad?',
+  },
+  {
+    stageNumber: 3,
+    shortName: 'Nuevos paradigmas',
+    title: 'Etapa 03 — Exploración de nuevos paradigmas',
+    recommendedMinutes: 10,
+    detonatingQuestion:
+      '¿Qué oportunidades abren los enfoques de la Unidad 2 para transformar estos paradigmas?',
+  },
+  {
+    stageNumber: 4,
+    shortName: 'Valor potencial',
+    title: 'Etapa 04 — Estimación del valor potencial',
+    recommendedMinutes: 8,
+    detonatingQuestion:
+      '¿Qué valor para el cliente, competitivo y económico podría generar la transformación?',
+  },
+  {
+    stageNumber: 5,
+    shortName: 'Oportunidad de consultoría',
+    title: 'Etapa 05 — Formulación de la oportunidad de consultoría',
+    recommendedMinutes: 5,
+    detonatingQuestion:
+      '¿Cómo comunicar la oportunidad de consultoría en lenguaje de valor y responsabilidad profesional?',
   },
 ];
